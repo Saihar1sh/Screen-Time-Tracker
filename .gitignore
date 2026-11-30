@@ -1,0 +1,31 @@
+# Personal data - never commit
+logs/
+prefs.json
+sfx/
+backup_*/
+backup_before_import_*/
+*.log
+quit.signal
+
+# Build output
+build/
+dist/
+*.spec
+*.exe
+*.exe.sha256
+*.new
+*.old
+
+# Python / env
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.claude/
+run_screen_time_hud.bat
