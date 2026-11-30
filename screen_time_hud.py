@@ -5524,9 +5524,23 @@ class Updater:
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 return None
-            if e.code in (403, 429):
-                raise RuntimeError("GitHub rate limit reached - try again later")
+            if e.code in (403, 429):                       # API rate limit (60/h per IP, no login): use the plain web URLs
+                return self._latest_via_redirect(repo)
             raise
+
+    @staticmethod
+    def _latest_via_redirect(repo):
+        """No API, no login: github.com/<repo>/releases/latest redirects to .../releases/tag/<tag>."""
+        base = f"https://github.com/{repo}/releases"
+        with _http_open(base + "/latest", "text/html") as r:
+            final = r.geturl()
+        m = re.search(r"/releases/tag/([^/?#]+)$", final)
+        if not m:
+            return None
+        tag = m.group(1)
+        dl = f"{base}/download/{tag}/"
+        return {"tag_name": tag, "html_url": final, "body": "",
+                "assets": [{"name": n, "size": 0, "browser_download_url": dl + n} for n in (EXE_ASSET, EXE_ASSET + ".sha256")]}
 
     def _worker(self, download):
         try:

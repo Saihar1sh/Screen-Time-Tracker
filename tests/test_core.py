@@ -174,3 +174,22 @@ def test_running_from_source_never_downloads(monkeypatch):
         assert u.pending() is None
     finally:
         gh.close()
+
+
+def test_rate_limit_fallback_uses_plain_web_urls(monkeypatch):
+    class Resp:
+        def geturl(self):
+            return "https://github.com/o/r/releases/tag/v7.2.0"
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    monkeypatch.setattr(app, "_http_open", lambda url, *a, **k: Resp())
+    rel = app.Updater._latest_via_redirect("o/r")
+    assert rel["tag_name"] == "v7.2.0"
+    urls = {a["name"]: a["browser_download_url"] for a in rel["assets"]}
+    assert urls["ScreenTimeHUD.exe"] == "https://github.com/o/r/releases/download/v7.2.0/ScreenTimeHUD.exe"
+    assert urls["ScreenTimeHUD.exe.sha256"].endswith("/ScreenTimeHUD.exe.sha256")
