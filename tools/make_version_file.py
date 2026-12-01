@@ -1,4 +1,4 @@
-"""Write a PyInstaller version-resource file.  Usage: python tools/make_version_file.py 7.0.0 build/version_info.txt"""
+"""Write a PyInstaller version-resource file.  Usage: python tools/make_version_file.py 0.7.0 build/version_info.txt"""
 import sys
 from pathlib import Path
 

@@ -2,7 +2,7 @@
   Build dist\ScreenTimeHUD.exe (single file, no console) + dist\ScreenTimeHUD.exe.sha256
 
   .\build.ps1                         # version taken from APP_VERSION in screen_time_hud.py
-  .\build.ps1 -Version 7.1.0          # override (the release workflow passes the git tag)
+  .\build.ps1 -Version 0.7.1          # override (the release workflow passes the git tag)
   .\build.ps1 -Repo owner/repo        # override the update repository baked into the exe
 #>
 param(

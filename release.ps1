@@ -1,5 +1,5 @@
 <#
-  Publish a new version:   .\release.ps1 7.0.1 "Short note"
+  Publish a new version:   .\release.ps1 0.7.1 "Short note"
   Bumps APP_VERSION, adds a CHANGELOG line, commits, tags vX.Y.Z and pushes.
   GitHub Actions then builds ScreenTimeHUD.exe and publishes the release; running copies download it automatically.
 #>
@@ -9,7 +9,7 @@ param(
 )
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
-if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw "Version must look like 7.0.1" }
+if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw "Version must look like 0.7.1" }
 if (git status --porcelain) { throw "Commit or stash your changes first." }
 if (git tag --list "v$Version") { throw "Tag v$Version already exists." }
 
