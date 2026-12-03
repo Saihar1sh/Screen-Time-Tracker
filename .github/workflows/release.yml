@@ -58,6 +58,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $notes = "Screen Time HUD ${{ github.ref_name }}`n`nThe running app downloads this automatically; or download ScreenTimeHUD.exe below. The .sha256 file is used by the app to verify the download."
+          $notes = "Screen Time HUD ${{ github.ref_name }} by SHM Tools`n`nThe running app downloads this automatically; or download ScreenTimeHUD.exe below. The .sha256 file is used by the app to verify the download."
           gh release create "${{ github.ref_name }}" dist/ScreenTimeHUD.exe dist/ScreenTimeHUD.exe.sha256 `
-            --title "Screen Time HUD ${{ github.ref_name }}" --notes $notes --generate-notes
+            --title "Screen Time HUD ${{ github.ref_name }} - SHM Tools" --notes $notes --generate-notes

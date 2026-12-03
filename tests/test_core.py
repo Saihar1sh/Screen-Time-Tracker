@@ -193,3 +193,12 @@ def test_rate_limit_fallback_uses_plain_web_urls(monkeypatch):
     urls = {a["name"]: a["browser_download_url"] for a in rel["assets"]}
     assert urls["ScreenTimeHUD.exe"] == "https://github.com/o/r/releases/download/v7.2.0/ScreenTimeHUD.exe"
     assert urls["ScreenTimeHUD.exe.sha256"].endswith("/ScreenTimeHUD.exe.sha256")
+
+
+def test_every_clock_style_is_complete():
+    cats = {k for k, _ in app.STYLE_CATS}
+    for key in app.CLOCK_STYLES:
+        assert key in app.STYLE_DIMS, key
+        assert key in app.STYLE_DESC, key
+        assert app.STYLE_CAT.get(key) in cats, key
+        assert callable(getattr(app.ScreenTimeHUD, "_draw_" + key, None)), key

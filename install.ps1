@@ -1,5 +1,5 @@
 <#
-  Install / update / remove Screen Time HUD on any Windows PC. No admin rights and no GitHub login needed.
+  Install / update / remove Screen Time HUD (by SHM Tools) on any Windows PC. No admin rights and no GitHub login needed.
 
   Install (paste in PowerShell):
     irm https://raw.githubusercontent.com/Saihar1sh/Screen-Time-Tracker/main/install.ps1 | iex
@@ -38,6 +38,7 @@ if ($Uninstall) {
 }
 
 if ($Repo -notmatch '^[\w.-]+/[\w.-]+$') { throw "Bad repository name '$Repo'" }
+"Screen Time HUD - by SHM Tools"
 "Looking up the latest release of $Repo ..."
 $headers = @{ "User-Agent" = "ScreenTimeHUD-installer" }
 $base = $null
@@ -77,7 +78,7 @@ $sh = New-Object -ComObject WScript.Shell
 $s = $sh.CreateShortcut($lnk)
 $s.TargetPath = $exe
 $s.WorkingDirectory = $dir
-$s.Description = "Screen Time HUD"
+$s.Description = "Screen Time HUD by SHM Tools"
 $s.Save()
 
 if (-not $NoAutostart) {

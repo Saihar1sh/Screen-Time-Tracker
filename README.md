@@ -1,6 +1,8 @@
 # Screen Time HUD
 
-A small always-on-top overlay for Windows that tracks your **work screen time** towards a daily target (default 8 h 30 m, counted from 09:00 IST), keeps a daily logbook (log-on time, lock/unlock times, day end, work time), and shows it with 45 clock styles — including a One Piece voyage and Haikyuu matches that finish exactly when your day does.
+*by **SHM Tools***
+
+A small always-on-top overlay for Windows that tracks your **work screen time** towards a daily target (default 8 h 30 m, counted from 09:00 IST), keeps a daily logbook (log-on time, lock/unlock times, day end, work time), and shows it with 51 clock styles — including a One Piece voyage, Haikyuu matches that finish exactly when your day does, a titan wall, a breathing blade and a rainy bus stop.
 
 ## Install
 

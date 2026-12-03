@@ -12,8 +12,9 @@ out.write_text(f"""VSVersionInfo(
   ffi=FixedFileInfo(filevers={t}, prodvers={t}, mask=0x3f, flags=0x0, OS=0x40004, fileType=0x1, subtype=0x0, date=(0, 0)),
   kids=[
     StringFileInfo([StringTable('040904B0', [
-      StringStruct('CompanyName', 'Screen Time HUD'),
-      StringStruct('FileDescription', 'Screen Time HUD'),
+      StringStruct('CompanyName', 'SHM Tools'),
+      StringStruct('LegalCopyright', '(c) SHM Tools'),
+      StringStruct('FileDescription', 'Screen Time HUD by SHM Tools'),
       StringStruct('FileVersion', '{ver}'),
       StringStruct('InternalName', 'ScreenTimeHUD'),
       StringStruct('OriginalFilename', 'ScreenTimeHUD.exe'),

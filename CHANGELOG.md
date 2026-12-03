@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.1 - 2026-12-03
+
+- Six new anime clock styles: Titan Wall, Breathing Blade, Hollow Purple, Ego Striker, System Quest, Rainy Bus Stop.
+- The app, exe details and installer now show SHM Tools as the maker.
+
 ## 0.7.0 - 2026-11-30
 
 - First packaged release: single `ScreenTimeHUD.exe`, data in `%APPDATA%\ScreenTimeHUD`.
