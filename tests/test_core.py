@@ -7,7 +7,13 @@ from pathlib import Path
 
 import pytest
 
-import screen_time_hud as app
+from sthud import config, settings, sound, storage, updater, version
+from sthud.app import updates
+from sthud.art import athletes, fighter, saiyans, slayers
+from sthud.app.hud import ScreenTimeHUD
+from sthud.clocks import ANIME_KEYS, CLOCK_STYLES, REGISTRY, STYLE_CATS
+from sthud.clocks.saiyan import saiyan_stage
+from sthud.finales import FINALE_SECONDS, FINALES, finale_spec
 
 PORT = 18799
 
@@ -56,10 +62,10 @@ def frozen_app(tmp_path, monkeypatch):
     """Pretend to be a packaged exe living in tmp_path."""
     exe = tmp_path / "ScreenTimeHUD.exe"
     exe.write_bytes(b"MZ-old-version")
-    monkeypatch.setattr(app, "FROZEN", True)
-    monkeypatch.setattr(app.sys, "executable", str(exe))
-    monkeypatch.setattr(app, "APP_VERSION", "7.0.0")
-    monkeypatch.setattr(app, "spawn_self", lambda *a, **k: None)
+    monkeypatch.setattr(config, "FROZEN", True)
+    monkeypatch.setattr(updater.sys, "executable", str(exe))
+    monkeypatch.setattr(version, "APP_VERSION", "7.0.0")
+    monkeypatch.setattr(updater, "spawn_self", lambda *a, **k: None)
     return exe
 
 
@@ -74,37 +80,37 @@ def run_check(updater):
 
 # ── tests ──────────────────────────────────────────────────────────────────
 def test_parse_version():
-    assert app.parse_version("v7.0.1") == (7, 0, 1)
-    assert app.parse_version("7.1") == (7, 1, 0)
-    assert app.parse_version("7.0.0") < app.parse_version("7.0.10") < app.parse_version("7.1.0")
-    assert app.parse_version("nightly") is None and app.parse_version("") is None
+    assert updater.parse_version("v7.0.1") == (7, 0, 1)
+    assert updater.parse_version("7.1") == (7, 1, 0)
+    assert updater.parse_version("7.0.0") < updater.parse_version("7.0.10") < updater.parse_version("7.1.0")
+    assert updater.parse_version("nightly") is None and updater.parse_version("") is None
 
 
 def test_data_home_is_isolated():
-    assert "sthud_test_" in str(app.SCRIPT_DIR)          # STHUD_HOME from conftest, never the real data
-    assert app.LOG_DIR.exists()
+    assert "sthud_test_" in str(config.SCRIPT_DIR)       # STHUD_HOME from conftest, never the real data
+    assert config.LOG_DIR.exists()
 
 
 def test_url_allow_list(monkeypatch):
-    assert app._url_ok("http://127.0.0.1:18799/dl/x")                       # the test API itself
-    assert not app._url_ok("http://evil.example/x")
+    assert updater._url_ok("http://127.0.0.1:18799/dl/x")                       # the test API itself
+    assert not updater._url_ok("http://evil.example/x")
     monkeypatch.delenv("STHUD_UPDATE_API")
-    assert app._url_ok("https://github.com/o/r/releases/download/v1/x.exe")
-    assert app._url_ok("https://objects.githubusercontent.com/abc")
-    assert not app._url_ok("http://github.com/x")                           # no plain http
-    assert not app._url_ok("https://github.com.evil.example/x")
-    assert not app._url_ok("file:///C:/Windows/notepad.exe")
+    assert updater._url_ok("https://github.com/o/r/releases/download/v1/x.exe")
+    assert updater._url_ok("https://objects.githubusercontent.com/abc")
+    assert not updater._url_ok("http://github.com/x")                           # no plain http
+    assert not updater._url_ok("https://github.com.evil.example/x")
+    assert not updater._url_ok("file:///C:/Windows/notepad.exe")
 
 
 def test_default_prefs_have_update_settings():
-    assert app.DEFAULT_PREFS["auto_update"] is True
+    assert settings.DEFAULT_PREFS["auto_update"] is True
 
 
 def test_download_verify_and_apply(frozen_app):
     new_payload = b"MZ" + b"new-version" * 1000
     gh = FakeGitHub("v7.0.1", release_files(new_payload))
     try:
-        u = app.Updater(lambda s: None)
+        u = updater.Updater(lambda s: None)
         assert run_check(u) == "ready", u.message
         assert u.latest["version"] == "7.0.1"
         assert u.pending()["version"] == "7.0.1"
@@ -120,7 +126,7 @@ def test_download_verify_and_apply(frozen_app):
 def test_bad_checksum_is_rejected(frozen_app):
     gh = FakeGitHub("v7.0.1", release_files(b"MZ-tampered", good=False))
     try:
-        u = app.Updater(lambda s: None)
+        u = updater.Updater(lambda s: None)
         assert run_check(u) == "error"
         assert "checksum" in u.message
         assert u.pending() is None
@@ -132,7 +138,7 @@ def test_bad_checksum_is_rejected(frozen_app):
 def test_non_exe_download_is_rejected(frozen_app):
     gh = FakeGitHub("v7.0.1", release_files(b"<html>not a program</html>"))
     try:
-        u = app.Updater(lambda s: None)
+        u = updater.Updater(lambda s: None)
         assert run_check(u) == "error"
         assert u.pending() is None
     finally:
@@ -143,7 +149,7 @@ def test_same_or_older_release_is_ignored(frozen_app):
     for tag in ("v7.0.0", "v6.9.9"):
         gh = FakeGitHub(tag, release_files(b"MZ-x"))
         try:
-            u = app.Updater(lambda s: None)
+            u = updater.Updater(lambda s: None)
             assert run_check(u) == "uptodate"
             assert u.pending() is None
         finally:
@@ -153,7 +159,7 @@ def test_same_or_older_release_is_ignored(frozen_app):
 def test_staged_file_tampered_after_download_is_discarded(frozen_app):
     gh = FakeGitHub("v7.0.1", release_files(b"MZ" + b"x" * 5000))
     try:
-        u = app.Updater(lambda s: None)
+        u = updater.Updater(lambda s: None)
         assert run_check(u) == "ready"
         new = frozen_app.with_name("ScreenTimeHUD.exe.new")
         data = bytearray(new.read_bytes())
@@ -166,10 +172,10 @@ def test_staged_file_tampered_after_download_is_discarded(frozen_app):
 
 
 def test_running_from_source_never_downloads(monkeypatch):
-    monkeypatch.setattr(app, "FROZEN", False)
+    monkeypatch.setattr(config, "FROZEN", False)
     gh = FakeGitHub("v99.0.0", release_files(b"MZ-x"))
     try:
-        u = app.Updater(lambda s: None)
+        u = updater.Updater(lambda s: None)
         assert run_check(u) == "available"
         assert u.pending() is None
     finally:
@@ -187,8 +193,8 @@ def test_rate_limit_fallback_uses_plain_web_urls(monkeypatch):
         def __exit__(self, *a):
             return False
 
-    monkeypatch.setattr(app, "_http_open", lambda url, *a, **k: Resp())
-    rel = app.Updater._latest_via_redirect("o/r")
+    monkeypatch.setattr(updater, "_http_open", lambda url, *a, **k: Resp())
+    rel = updater.Updater._latest_via_redirect("o/r")
     assert rel["tag_name"] == "v7.2.0"
     urls = {a["name"]: a["browser_download_url"] for a in rel["assets"]}
     assert urls["ScreenTimeHUD.exe"] == "https://github.com/o/r/releases/download/v7.2.0/ScreenTimeHUD.exe"
@@ -196,9 +202,221 @@ def test_rate_limit_fallback_uses_plain_web_urls(monkeypatch):
 
 
 def test_every_clock_style_is_complete():
-    cats = {k for k, _ in app.STYLE_CATS}
-    for key in app.CLOCK_STYLES:
-        assert key in app.STYLE_DIMS, key
-        assert key in app.STYLE_DESC, key
-        assert app.STYLE_CAT.get(key) in cats, key
-        assert callable(getattr(app.ScreenTimeHUD, "_draw_" + key, None)), key
+    categories = {key for key, _ in STYLE_CATS}
+    for key, spec in REGISTRY.items():
+        assert spec.key == key and spec.name and spec.icon and spec.description, key
+        assert spec.category in categories, key
+        assert spec.size[0] >= 100 and spec.size[1] >= 20, key
+        assert callable(getattr(ScreenTimeHUD, "_draw_" + key, None)), key
+    assert list(CLOCK_STYLES)[:3] == ["digital", "flip", "hourglass"]    # menu order is stable
+    assert len(CLOCK_STYLES) == len(REGISTRY)
+
+
+class _FakeHud:
+    """Just enough of the HUD to drive the auto-restart logic without opening a window."""
+    for _n in ("_auto_restart_on", "_arm_auto_restart", "_auto_restart_blocked", "_auto_restart_tick",
+               "_save_resume_state", "_consume_resume_state"):
+        locals()[_n] = getattr(ScreenTimeHUD, _n)
+
+    def __init__(self, ok=True):
+        self.prefs = {"auto_restart": True}
+        self.popup, self._locked, self._asleep, self._running = None, False, False, True
+        self._man_pause, self._overlay_hidden = False, False
+        self._auto_job, self._auto_deadline, self._auto_failed = None, 0.0, ""
+        self.installs, self.ok = 0, ok
+        self.root = type("R", (), {"after": lambda *a: "job"})()
+
+    def _pending_version(self):
+        return "0.7.9"
+
+    def install_update(self):
+        self.installs += 1
+        return self.ok
+
+
+def test_auto_restart_waits_for_notice_and_free_user(monkeypatch):
+    monkeypatch.setattr(config, "FROZEN", True)
+    h = _FakeHud()
+    assert h._arm_auto_restart() is True
+    assert h._arm_auto_restart() is False                    # only one countdown
+    h._auto_restart_tick()
+    assert h.installs == 0                                   # notice period still running
+    for attr, busy in (("popup", object()), ("_locked", True), ("_asleep", True)):
+        setattr(h, attr, busy)
+        h._auto_deadline = 0
+        h._auto_restart_tick()
+        assert h.installs == 0, attr
+        setattr(h, attr, None if attr == "popup" else False)
+    h._auto_deadline = 0
+    h._auto_restart_tick()
+    assert h.installs == 1
+
+
+def test_auto_restart_off_or_from_source_never_restarts(monkeypatch):
+    monkeypatch.setattr(config, "FROZEN", False)
+    assert _FakeHud()._arm_auto_restart() is False
+    monkeypatch.setattr(config, "FROZEN", True)
+    h = _FakeHud()
+    h.prefs["auto_restart"] = False
+    assert h._arm_auto_restart() is False
+
+
+def test_failed_auto_restart_does_not_loop(monkeypatch):
+    monkeypatch.setattr(config, "FROZEN", True)
+    h = _FakeHud(ok=False)
+    h._arm_auto_restart()
+    h._auto_job, h._auto_deadline = None, 0
+    h._auto_restart_tick()
+    assert h.installs == 1
+    assert h._arm_auto_restart() is False
+
+
+def test_pause_and_hidden_survive_the_restart(monkeypatch):
+    monkeypatch.setattr(updates, "save_prefs", lambda p: None)
+    old = _FakeHud()
+    old._man_pause, old._overlay_hidden = True, True
+    old._save_resume_state()
+    new = _FakeHud()
+    new.prefs = dict(old.prefs)
+    assert new._consume_resume_state() is True and new._man_pause is True
+    assert new.prefs["resume_state"] is None                  # used once
+    stale = _FakeHud()
+    stale.prefs["resume_state"] = {"paused": True, "hidden": True, "at": 0}
+    assert stale._consume_resume_state() is False and stale._man_pause is False
+
+
+def test_every_clock_style_has_a_themed_finale():
+    assert REGISTRY["dragonballs"].finale == "shenron"
+    for key, spec in REGISTRY.items():
+        assert spec.finale in FINALES, key
+    for key in ANIME_KEYS:                                              # anime clocks never get the generic show
+        assert REGISTRY[key].finale != "classic", key
+    for key, spec in FINALES.items():
+        assert spec.title and spec.sound in sound.SOUND_NAMES, key
+        assert callable(getattr(ScreenTimeHUD, "_fin_" + key, None)), key
+    assert finale_spec("no such scene").key == "classic"
+
+
+def test_thunder_follows_the_lightning():
+    assert finale_spec("shenron").sound == "thunder"
+    buf, peak = sound._recipe("thunder", "anime")
+    assert 9.5 < len(buf) / sound.SR <= FINALE_SECONDS
+
+    def loudness(at):
+        part = buf[int(at * sound.SR):int((at + 0.4) * sound.SR)]
+        return (sum(v * v for v in part) / len(part)) ** 0.5
+
+    quiet = loudness(0.4)
+    assert all(loudness(s) > 3 * quiet for s in sound.THUNDER_STRIKES[:2])
+
+
+def test_saiyans_climb_through_every_form_in_order():
+    assert [f.label for f in saiyans.GOKU_FORMS] == [
+        "BASE", "SUPER SAIYAN", "SUPER SAIYAN 2", "SUPER SAIYAN 3", "SUPER SAIYAN GOD", "SUPER SAIYAN BLUE",
+        "PARTIAL ULTRA INSTINCT", "PERFECT ULTRA INSTINCT"]
+    assert [f.label for f in saiyans.VEGETA_FORMS] == [                  # as in the manga
+        "BASE", "SUPER SAIYAN", "SUPER SAIYAN 2", "MAJIN VEGETA", "SUPER SAIYAN GOD", "SUPER SAIYAN BLUE",
+        "ULTRA EGO", "ULTRA EGO FULL POWER"]
+    stages = [saiyan_stage(i / 100) for i in range(101)]
+    assert stages == sorted(stages) and set(stages) == set(range(8))     # every form is seen, never going back
+    assert saiyan_stage(0.2, met=True) == 7
+    assert REGISTRY["saiyan"].finale == "saiyan"
+    for make, forms in ((saiyans.goku, saiyans.GOKU_FORMS), (saiyans.vegeta, saiyans.VEGETA_FORMS)):
+        looks = [make(form) for form in forms]
+        assert len({len(look.hair) for look in looks}) == 1              # hair outlines stay compatible
+        assert [bool(look.mane) for look in looks] == [f.key == "ssj3" for f in forms]
+    majin = saiyans.vegeta(saiyans.VEGETA_FORMS[3])
+    assert majin.mark == "M" and majin.armor is None
+    assert not saiyans.vegeta(saiyans.VEGETA_FORMS[6]).brows             # Ultra Ego loses the eyebrows
+
+
+def test_clash_sound_peaks_when_the_fists_meet():
+    assert finale_spec("saiyan").sound == "clash"
+    assert sound.CLASH_FORMS == saiyans.STAGE_COUNT
+    assert sound.CLASH_STEP * sound.CLASH_FORMS < sound.CLASH_IMPACT < FINALE_SECONDS
+    buf, _ = sound._recipe("clash", "anime")
+    assert len(buf) / sound.SR <= FINALE_SECONDS
+
+    def loudness(at):
+        part = buf[int(at * sound.SR):int((at + 0.3) * sound.SR)]
+        return (sum(v * v for v in part) / len(part)) ** 0.5
+
+    assert loudness(sound.CLASH_IMPACT) > 2 * loudness(0.2)
+
+
+class _Canvas:
+    """Records what is drawn, so figures can be checked without a window."""
+
+    def __init__(self):
+        self.items = []
+
+    def __getattr__(self, name):
+        if not name.startswith("create_"):
+            raise AttributeError(name)
+
+        def make(*coords, **opts):
+            flat = []
+            for v in coords:
+                flat.extend(v if isinstance(v, (list, tuple)) else [v])
+            assert len(flat) >= 2 and all(v == v for v in flat), (name, flat)      # no NaN
+            self.items.append((name, flat, opts))
+        return make
+
+
+def test_every_character_can_be_drawn_in_every_pose():
+    looks = [athletes.hoopster(), athletes.forward(), athletes.idol(), slayers.tanjiro()]
+    looks += [saiyans.goku(f) for f in saiyans.GOKU_FORMS] + [saiyans.vegeta(f) for f in saiyans.VEGETA_FORMS]
+    poses = [fighter.STANCE, fighter.PUNCH, fighter.DASH, athletes.LEAP, athletes.KICK_THRU, slayers.SWORD_CUT[0]]
+    for look in looks:
+        for pose in poses:
+            c = _Canvas()
+            joints = fighter.draw_fighter(c, 100, 200, 1.0, pose, look, face=-1)
+            assert len(c.items) > 40 and set(joints) == set(fighter.JOINTS)
+    half = fighter.blend(fighter.STANCE, fighter.PUNCH, 0.5)
+    assert half["ha_f"][0] == pytest.approx((fighter.STANCE["ha_f"][0] + fighter.PUNCH["ha_f"][0]) / 2)
+
+
+class _FakeFinale:
+    _finale, _finale_pending = None, False
+    for _n in ("play_finale", "_play_pending_finale", "_finale_sound", "finale_scene"):
+        locals()[_n] = getattr(ScreenTimeHUD, _n)
+
+    def __init__(self):
+        self.prefs = {"finale": True, "celebrate": True, "clock_style": "dragonballs"}
+        self._locked, self._asleep, self._overlay_hidden = False, False, False
+        self.sounds = []
+
+    def _snd(self, name):
+        self.sounds.append(name)
+
+
+def test_finale_waits_for_unlock_and_respects_switches():
+    h = _FakeFinale()
+    h._locked = True
+    assert h.play_finale() is False and h._finale_pending is True
+    h._play_pending_finale()                                             # still locked: nothing happens
+    assert h._finale_pending is True and h.sounds == []
+    for key, value in (("prefs", {"finale": False}), ("_overlay_hidden", True)):
+        other = _FakeFinale()
+        setattr(other, key, value)
+        assert other.play_finale() is False and other._finale_pending is False
+    assert h._finale_sound(True) == "thunder" and h._finale_sound(False) == "win"
+
+
+def test_a_second_copy_never_takes_over_the_startup_entry(monkeypatch, tmp_path):
+    installed = tmp_path / "Installed.exe"
+    installed.write_bytes(b"MZ")
+    working, gone = f'"{installed}"', '"%s"' % (tmp_path / "moved" / "ScreenTimeHUD.exe")
+
+    class Copy:
+        prefs = {"legacy_startup_migrated": True}
+        _first_run_tasks = ScreenTimeHUD._first_run_tasks
+
+    for frozen, value, expected in ((False, working, []), (True, working, []), (False, gone, []),
+                                    (False, None, []), (True, None, []), (True, gone, [True])):
+        calls = []
+        monkeypatch.setattr(config, "FROZEN", frozen)
+        monkeypatch.setattr(updates, "autostart_value", lambda: value)
+        monkeypatch.setattr(updates, "set_autostart", calls.append)
+        Copy()._first_run_tasks()
+        assert calls == expected, (frozen, value)

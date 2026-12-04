@@ -2,7 +2,26 @@
 
 *by **SHM Tools***
 
-A small always-on-top overlay for Windows that tracks your **work screen time** towards a daily target (default 8 h 30 m, counted from 09:00 IST), keeps a daily logbook (log-on time, lock/unlock times, day end, work time), and shows it with 51 clock styles — including a One Piece voyage, Haikyuu matches that finish exactly when your day does, a titan wall, a breathing blade and a rainy bus stop.
+A small always-on-top overlay for Windows that tracks your **work screen time** towards a daily target (default 8 h 30 m, counted from 09:00 IST), keeps a daily logbook (log-on time, lock/unlock times, day end, work time), and shows it with 52 clock styles — including Goku against Vegeta, a One Piece voyage, Haikyuu matches that finish exactly when your day does, a titan wall, a breathing blade and a rainy bus stop.
+
+## Target celebrations
+
+When the daily target is reached, a large scene matching your clock plays for about 11 seconds (click to close): Dragon Balls summons Shenron with thunder and lightning, Saiyan Clash runs through every form before the fists meet, Breathing Blade dances the Sun Breathing, the One Piece clocks make landfall, the Haikyuu clocks lift the trophy, Titan Wall, Hollow Purple, Ego Striker, System Quest and Rainy Bus Stop each have their own, and the classic clocks get fireworks. Preview or disable it under *Settings → FX & Sound*.
+
+## Saiyan Clash
+
+Goku and Vegeta close in from both sides as the day goes on, and move up one form for each eighth of the target. At the target they punch, and the celebration replays the whole climb.
+
+| Step | Goku | Vegeta (following the manga) |
+|---|---|---|
+| 1 | Base | Base |
+| 2 | Super Saiyan | Super Saiyan |
+| 3 | Super Saiyan 2 | Super Saiyan 2 |
+| 4 | Super Saiyan 3 | Majin Vegeta |
+| 5 | Super Saiyan God | Super Saiyan God |
+| 6 | Super Saiyan Blue | Super Saiyan Blue |
+| 7 | Partial Ultra Instinct | Ultra Ego |
+| 8 | Perfect Ultra Instinct | Ultra Ego at full power (armour broken) |
 
 ## Install
 
@@ -23,7 +42,7 @@ Windows may show a SmartScreen warning because the exe is not code-signed: *More
 
 ## Updates
 
-The app checks GitHub Releases shortly after start and then every few hours. When a newer version exists it is **downloaded automatically** (and checked against its SHA-256); the tray then offers **Install update and restart**. If you ignore it, the update is applied the next time the app starts. Switch this off under *Settings → App*, or use *Check for Updates* in the tray menu any time.
+The app checks GitHub Releases shortly after start and then every few hours. A newer version is **downloaded automatically**, checked against its SHA-256, and the app then **restarts by itself** to install it (after a 30-second notice; it waits while Settings is open or the PC is locked, and keeps your pause / hidden state). Both can be switched off under *Settings → App*; *Check for Updates* in the tray menu checks at any time.
 
 ## Your data
 
@@ -47,4 +66,8 @@ pip install -r requirements-dev.txt
 ```
 Pushing a `vX.Y.Z` tag makes GitHub Actions (`.github/workflows/release.yml`) run the tests, build the exe and publish the release. Running copies pick it up automatically.
 
-Tests: `python -m pytest tests`.
+Tests: `python -m pytest tests`. Code layout and how to add a clock, a celebration or a character: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Credits
+
+Made by **SHM Tools**, with credits to **Aashish**, **Koustav** and **Abinav**.

@@ -16,7 +16,7 @@ if (git tag --list "v$Version") { throw "Tag v$Version already exists." }
 python -m pytest -q tests
 if ($LASTEXITCODE -ne 0) { throw "Tests failed - not releasing." }
 
-$f = "screen_time_hud.py"
+$f = "sthud\version.py"
 $t = [IO.File]::ReadAllText((Resolve-Path $f), [Text.Encoding]::UTF8)
 $t = [regex]::Replace($t, '(?m)^APP_VERSION\s*=\s*"[^"]*"', "APP_VERSION = `"$Version`"")
 [IO.File]::WriteAllText((Resolve-Path $f), $t, (New-Object Text.UTF8Encoding($false)))
