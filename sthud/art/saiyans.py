@@ -1,8 +1,8 @@
 """Goku and Vegeta: the eight stages of the Saiyan Clash clock and its celebration.
 
-Each fighter has a form list of their own.  Vegeta's follows the manga: no Super Saiyan 3 (Majin
-Vegeta stands there instead), and Ultra Ego where Goku has Ultra Instinct.  The last stage is the
-same Ultra Ego pushed further, with the armour broken, since that form grows with the damage taken.
+Each fighter has a form list of their own.  Vegeta's has no Super Saiyan 3 (Majin Vegeta stands there,
+as in the manga).  Against Goku's two Ultra Instinct stages come Super Saiyan Blue Evolved and then
+Ultra Ego, shown with the armour broken since that form grows with the damage taken.
 """
 from dataclasses import dataclass
 
@@ -13,7 +13,7 @@ from .fighter import Look
 class Form:
     key: str
     label: str
-    hair: str                    # base | ssj | ssj2 | ssj3 | god | omen | ultra | ego | ego2
+    hair: str                    # base | ssj | ssj2 | ssj3 | god | evolved | omen | ultra | ego
     hair_col: str
     hair_hi: str
     eye: str
@@ -33,7 +33,6 @@ _SSJ = Form("ssj1", "SUPER SAIYAN", "ssj", "#ffd52e", "#fff4ad", "#12b59b", "#ff
 _SSJ2 = Form("ssj2", "SUPER SAIYAN 2", "ssj2", "#ffcf1c", "#fff6bd", "#12b59b", "#ffb90a", bolts=True)
 _GOD = Form("god", "SUPER SAIYAN GOD", "god", "#d3173a", "#ff7488", "#f0214f", "#ff4326", flame=True, sparks=True)
 _BLUE = Form("blue", "SUPER SAIYAN BLUE", "ssj", "#18aef2", "#bdf1ff", "#12c8ff", "#1484ff", sparks=True)
-_EGO = Form("ego", "ULTRA EGO", "ego", "#8c1f86", "#e87fe0", "#ff37c8", "#a926d6", flame=True, sparks=True, brows=False)
 
 GOKU_FORMS = (
     _BASE,
@@ -53,8 +52,8 @@ VEGETA_FORMS = (
     Form("majin", "MAJIN VEGETA", "ssj2", "#ffca14", "#fff1a8", "#12b59b", "#ff9d00", bolts=True, outfit="tournament", mark="M"),
     _GOD,
     _BLUE,
-    _EGO,
-    Form("ego2", "ULTRA EGO FULL POWER", "ego2", "#9a2392", "#f59aee", "#ff5ad6", "#c22ee8", flame=True, sparks=True, bolts=True,
+    Form("evolved", "SUPER SAIYAN BLUE EVOLVED", "evolved", "#1b4fd8", "#7fd6ff", "#0f2fb8", "#2b45ff", sparks=True, swell=1.14),
+    Form("ego", "ULTRA EGO", "ego", "#9a2392", "#f59aee", "#ff5ad6", "#c22ee8", flame=True, sparks=True, bolts=True,
          bare=True, brows=False, swell=1.2),
 )
 
@@ -92,13 +91,13 @@ def _hair(base, ssj, style):
         return stretch(ssj, 0.96, 0.92)
     if style == "god":
         return stretch(base, 0.90, 0.97)
+    if style == "evolved":
+        return stretch(ssj, 1.06, 1.07)
     if style == "omen":
         return stretch(mix(0.28), 1.0, 1.04)
     if style == "ultra":
         return mix(0.55)
     if style == "ego":                                       # wilder than usual, flaring at the ends
-        return stretch(mix(0.5), 1.28, 1.02)
-    if style == "ego2":
         return stretch(mix(0.7), 1.42, 1.07)
     return base
 

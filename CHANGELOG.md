@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.3 - 2026-12-04
+
+- Saiyan Clash: Vegeta is now Super Saiyan Blue Evolved while Goku is in Partial Ultra Instinct, and reaches Ultra Ego as Goku reaches Perfect Ultra Instinct.
+
 ## 0.7.2 - 2026-12-04
 
 - Fixed: the tray icon could fail to appear at start-up (the tray menu was sometimes built before the updater was ready).

@@ -173,7 +173,7 @@ class DragonballScenes:
                           width=max(1.5, 3 * k), smooth=True, capstyle="round")
 
     # ═════════════════════════════════════════════════════════════════
-    # SAIYAN - eight stages (Vegeta's follow the manga), a charge from both sides, one punch
+    # SAIYAN - eight stages, a charge from both sides, one punch
     # ═════════════════════════════════════════════════════════════════
     def _fin_saiyan(self, c, W, H, u, t, P, info):
         ramp = STAGE_COUNT * CLASH_STEP                             # the last form is reached before the dash

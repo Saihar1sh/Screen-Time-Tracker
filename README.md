@@ -12,7 +12,7 @@ When the daily target is reached, a large scene matching your clock plays for ab
 
 Goku and Vegeta close in from both sides as the day goes on, and move up one form for each eighth of the target. At the target they punch, and the celebration replays the whole climb.
 
-| Step | Goku | Vegeta (following the manga) |
+| Step | Goku | Vegeta |
 |---|---|---|
 | 1 | Base | Base |
 | 2 | Super Saiyan | Super Saiyan |
@@ -20,8 +20,8 @@ Goku and Vegeta close in from both sides as the day goes on, and move up one for
 | 4 | Super Saiyan 3 | Majin Vegeta |
 | 5 | Super Saiyan God | Super Saiyan God |
 | 6 | Super Saiyan Blue | Super Saiyan Blue |
-| 7 | Partial Ultra Instinct | Ultra Ego |
-| 8 | Perfect Ultra Instinct | Ultra Ego at full power (armour broken) |
+| 7 | Partial Ultra Instinct | Super Saiyan Blue Evolved |
+| 8 | Perfect Ultra Instinct | Ultra Ego |
 
 ## Install
 

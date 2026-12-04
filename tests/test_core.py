@@ -314,9 +314,9 @@ def test_saiyans_climb_through_every_form_in_order():
     assert [f.label for f in saiyans.GOKU_FORMS] == [
         "BASE", "SUPER SAIYAN", "SUPER SAIYAN 2", "SUPER SAIYAN 3", "SUPER SAIYAN GOD", "SUPER SAIYAN BLUE",
         "PARTIAL ULTRA INSTINCT", "PERFECT ULTRA INSTINCT"]
-    assert [f.label for f in saiyans.VEGETA_FORMS] == [                  # as in the manga
+    assert [f.label for f in saiyans.VEGETA_FORMS] == [
         "BASE", "SUPER SAIYAN", "SUPER SAIYAN 2", "MAJIN VEGETA", "SUPER SAIYAN GOD", "SUPER SAIYAN BLUE",
-        "ULTRA EGO", "ULTRA EGO FULL POWER"]
+        "SUPER SAIYAN BLUE EVOLVED", "ULTRA EGO"]
     stages = [saiyan_stage(i / 100) for i in range(101)]
     assert stages == sorted(stages) and set(stages) == set(range(8))     # every form is seen, never going back
     assert saiyan_stage(0.2, met=True) == 7
@@ -327,7 +327,7 @@ def test_saiyans_climb_through_every_form_in_order():
         assert [bool(look.mane) for look in looks] == [f.key == "ssj3" for f in forms]
     majin = saiyans.vegeta(saiyans.VEGETA_FORMS[3])
     assert majin.mark == "M" and majin.armor is None
-    assert not saiyans.vegeta(saiyans.VEGETA_FORMS[6]).brows             # Ultra Ego loses the eyebrows
+    assert not saiyans.vegeta(saiyans.VEGETA_FORMS[7]).brows             # Ultra Ego loses the eyebrows
 
 
 def test_clash_sound_peaks_when_the_fists_meet():

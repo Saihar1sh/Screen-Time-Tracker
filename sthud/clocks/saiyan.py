@@ -1,7 +1,7 @@
 """Anime clock skin: Saiyan Clash.
 
 Goku and Vegeta close in from both sides.  The day is split into eight equal steps, one form each:
-Goku up to Perfect Ultra Instinct, Vegeta along the manga up to Ultra Ego.  When the target is met
+Goku up to Perfect Ultra Instinct, Vegeta (by way of Majin and Blue Evolved) up to Ultra Ego.  When the target is met
 their fists collide.
 """
 import math
