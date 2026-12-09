@@ -10,6 +10,10 @@ from ..sound import CLASH_IMPACT, CLASH_STEP, THUNDER_STRIKES
 from ..util import _smooth, clamp, ease_in, ease_out, lerp_color, polar, star4
 
 
+# what Shenron says, each line landing on a thunder strike
+SHENRON_ASKS, SHENRON_SAYS, SHENRON_SAYS_RUDE = "STATE YOUR WISH...", "GO HOME!", "GO HOME, BITCH!"
+_ASK_AT, _SAY_AT = THUNDER_STRIKES[5], THUNDER_STRIKES[7]
+
 SCENES = (
     FinaleSpec('shenron', 'SHENRON HAS AWAKENED', 'your wish is granted: target met', appear=5.2, sound="thunder"),
     FinaleSpec('saiyan', 'FINAL CLASH!', 'Ultra Instinct meets Ultra Ego: target met', appear=CLASH_IMPACT + 0.45, sound="clash"),
@@ -63,8 +67,33 @@ class DragonballScenes:
                 c.create_oval(x - glow * f_, y - glow * f_, x + glow * f_, y + glow * f_, fill=col_, outline="")
         for y, x, k, glow in balls:
             self._dragon_ball(c, x, y, 12.5 * u, k + 1, 1.0, P)
-        if t > 6.4:
-            self._fin_text(c, W * 0.5, H * 0.955, "“SPEAK YOUR WISH”", 22 * u, "#8dff9c")
+        if t >= _ASK_AT:
+            self._shenron_speech(c, W, H, u, t)
+
+    def _shenron_speech(self, c, W, H, u, t):
+        """A speech bubble from the dragon's mouth: the question, then the booming answer."""
+        shout = t >= _SAY_AT
+        since = t - (_SAY_AT if shout else _ASK_AT)
+        pop = 0.55 + 0.45 * ease_out(clamp(since / 0.22))
+        shake = 5 * u * clamp(1 - since / 0.6) * math.sin(t * 75) if shout else 0.0
+        cx, cy = W * 0.285 + shake, H * 0.47 - shake * 0.5
+        rx, ry = W * 0.22 * pop, (58 if shout else 36) * u * pop
+        paper, ink = ("#fff7e0", "#c3121c") if shout else ("#072812", "#8dff9c")
+        wide = max(2, (4.5 if shout else 2.5) * u)
+        c.create_polygon(cx + rx * 0.75, cy - ry * 0.30, W * 0.66 - 34 * u, H * 0.45 + 30 * u, cx + rx * 0.70, cy + ry * 0.42,
+                         fill=paper, outline=ink, width=wide)
+        if shout:                                                    # a jagged burst
+            pts = []
+            for i in range(32):
+                a = i * math.tau / 32
+                k = (1.22 if i % 2 == 0 else 0.98) * (1 + 0.03 * math.sin(i * 3 + t * 31))
+                pts += [cx + math.cos(a) * rx * k, cy + math.sin(a) * ry * k]
+            c.create_polygon(pts, fill=paper, outline=ink, width=wide)
+        else:
+            c.create_oval(cx - rx, cy - ry, cx + rx, cy + ry, fill=paper, outline=ink, width=wide)
+        line = (SHENRON_SAYS_RUDE if self.prefs.get("shenron_rude") else SHENRON_SAYS) if shout else SHENRON_ASKS
+        px = self._fit_exact(line, rx * 1.72, (34 if shout else 22) * u * pop)
+        self._fin_text(c, cx, cy, line, px, ink, edge="#ffd23a" if shout else "#020c05")
 
     def _fin_dragon(self, c, W, H, u, t, rise, flash):
         """Serpentine Shenron: the body trails along a path from the balls up to a hovering head."""
@@ -155,6 +184,10 @@ class DragonballScenes:
         c.create_polygon(*q(-30, -18, -18, -31, 0, -34, 18, -31, 30, -18, 25, 4, 17, 20, 0, 24, -17, 20, -25, 4),
                          fill=green, outline=dkgreen, width=max(1, 2 * k))
         roar = 0.5 + 0.5 * math.sin(t * 3.4)
+        if 0 <= t - _ASK_AT < 1.1:                                   # the jaws move while it talks
+            roar = abs(math.sin(t * 12))
+        elif 0 <= t - _SAY_AT < 1.3:
+            roar = 0.75 + 0.25 * abs(math.sin(t * 17))
         c.create_polygon(*q(-20, 17, 20, 17, 14, 30 + 14 * roar, 0, 34 + 16 * roar, -14, 30 + 14 * roar), fill="#6a0f12", outline=dkgreen)
         for s in (-1, 1):
             for tx in (5, 11, 16):

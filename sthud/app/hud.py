@@ -32,6 +32,7 @@ from .windows import WindowsMixin
 from ..clocks import ClockSkins
 from ..config import IST, SFX_DIR, _set_target
 from ..daylog import daily_log
+from .hopper import HopperMixin
 from ..finales import FinaleMixin
 from ..fx import FxMixin
 from ..optional import HAS_TRAY
@@ -44,7 +45,7 @@ from ..watcher import SessionWatcher
 
 
 class ScreenTimeHUD(
-        ClockSkins, FxMixin, FinaleMixin,
+        ClockSkins, FxMixin, FinaleMixin, HopperMixin,
         StateMixin,
         LayoutMixin,
         PrefsMixin,
@@ -198,6 +199,7 @@ class ScreenTimeHUD(
             w.bind("<ButtonPress-2>",   self._on_middle_click)
             w.bind("<Double-Button-1>", self._on_double)
 
+        self._hopper_init()
         self._layout_widgets()
         self.apply_theme()
         self.apply_geometry()

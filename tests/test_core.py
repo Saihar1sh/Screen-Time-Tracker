@@ -9,10 +9,13 @@ import pytest
 
 from sthud import config, settings, sound, storage, updater, version
 from sthud.app import updates
-from sthud.art import athletes, fighter, saiyans, slayers
+from sthud.art import athletes, fighter, motivator, saiyans, shinobi, slayers
+from sthud.art import mario as mario_art, sonic as sonic_art
 from sthud.app.hud import ScreenTimeHUD
 from sthud.clocks import ANIME_KEYS, CLOCK_STYLES, REGISTRY, STYLE_CATS
+from sthud.clocks.meme import chant
 from sthud.clocks.saiyan import saiyan_stage
+from sthud.clocks.sekiro import sekiro_phase
 from sthud.finales import FINALE_SECONDS, FINALES, finale_spec
 
 PORT = 18799
@@ -344,6 +347,64 @@ def test_clash_sound_peaks_when_the_fists_meet():
     assert loudness(sound.CLASH_IMPACT) > 2 * loudness(0.2)
 
 
+def test_sekiro_takes_three_deathblows_and_the_sound_follows():
+    assert sekiro_phase(0.0) == (0, 0.0)
+    assert sekiro_phase(0.5)[0] == 1 and sekiro_phase(0.5)[1] == pytest.approx(0.5)
+    assert sekiro_phase(0.9)[0] == 2 and sekiro_phase(0.3, met=True) == (3, 1.0)
+    assert REGISTRY["sekiro"].finale == "sekiro" and finale_spec("sekiro").sound == "deathblow"
+    assert not shinobi.genichiro(False).samurai and shinobi.wolf().prosthetic
+    beats = [*sound.SEKIRO_CLASHES, sound.SEKIRO_UNARMOUR, sound.SEKIRO_BOLT, sound.SEKIRO_HURL, sound.SEKIRO_CATCH,
+             sound.SEKIRO_REVERSAL, sound.SEKIRO_DEATHBLOW]
+    assert beats == sorted(beats) and beats[-1] < finale_spec("sekiro").appear < FINALE_SECONDS
+    buf, _ = sound._recipe("deathblow", "anime")
+    assert len(buf) / sound.SR <= FINALE_SECONDS
+
+    def loudness(at):
+        part = buf[int(at * sound.SR):int((at + 0.3) * sound.SR)]
+        return (sum(v * v for v in part) / len(part)) ** 0.5
+
+    assert loudness(sound.SEKIRO_DEATHBLOW) > 3 * loudness(0.3)
+
+
+def test_hopper_button_toggles_the_game_and_the_game_stays_inside_the_app(monkeypatch):
+    from sthud.hopper import game, launcher
+    started = []
+    monkeypatch.setattr(launcher, "close", lambda: False)
+    assert launcher.toggle(started.append) and started == [("--hopper",)]
+    monkeypatch.setattr(launcher, "close", lambda: True)
+    assert not launcher.toggle(started.append) and len(started) == 1
+    assert Path(game.SETTINGS_FILE).parent == Path(config.SCRIPT_DIR)      # its settings live in the HUD's data folder
+    assert not hasattr(game, "run_hotkey_listener")                         # no background hotkey process
+    assert game.subtract([(0, 100)], 40, 60) == [(0, 40), (60, 100)]
+    assert callable(ScreenTimeHUD.toggle_hopper) and callable(ScreenTimeHUD._hopper_sync)
+    assert settings.DEFAULT_PREFS["shenron_rude"] is False          # the clean line unless someone switches it on
+
+
+@pytest.mark.parametrize("key,sound_name,climax", [
+    ("mario", "course", sound.MARIO_HOME), ("sonic", "zone", sound.SONIC_ZOOM), ("justdoit", "doit", sound.MEME_BOOM)])
+def test_game_and_meme_clocks_have_their_own_celebration(key, sound_name, climax):
+    assert REGISTRY[key].finale == key and finale_spec(key).sound == sound_name
+    assert 0 < finale_spec(key).appear < FINALE_SECONDS and climax < FINALE_SECONDS
+    buf, _ = sound._recipe(sound_name, "anime")
+    assert climax < len(buf) / sound.SR <= FINALE_SECONDS
+
+
+def test_the_motivator_ends_by_sending_you_home():
+    lines = [chant(i / 100) for i in range(100)]
+    assert lines[0] == "START IT." and "JUST DO IT!" in lines
+    assert chant(0.2, met=True) == "GET HOME. DO IT!"
+
+
+def test_sprites_are_rectangular():
+    for rows in (mario_art.STAND, mario_art.RUN_A, mario_art.RUN_B, mario_art.JUMP, mario_art.GOOMBA, mario_art.TOAD):
+        assert {len(row) for row in rows} == {len(rows[0])}
+    c = _Canvas()
+    mario_art.hero(c, 50, 90, 2.0)
+    for mode in ("stand", "run", "spin", "tap", "point"):
+        sonic_art.sonic(c, 50, 90, 1.0, mode, 0.3, -1)
+    assert len(c.items) > 80
+
+
 class _Canvas:
     """Records what is drawn, so figures can be checked without a window."""
 
@@ -364,9 +425,11 @@ class _Canvas:
 
 
 def test_every_character_can_be_drawn_in_every_pose():
-    looks = [athletes.hoopster(), athletes.forward(), athletes.idol(), slayers.tanjiro()]
+    looks = [athletes.hoopster(), athletes.forward(), athletes.idol(), slayers.tanjiro(),
+             shinobi.wolf(), shinobi.genichiro(), shinobi.genichiro(False),
+             motivator.motivator()]
     looks += [saiyans.goku(f) for f in saiyans.GOKU_FORMS] + [saiyans.vegeta(f) for f in saiyans.VEGETA_FORMS]
-    poses = [fighter.STANCE, fighter.PUNCH, fighter.DASH, athletes.LEAP, athletes.KICK_THRU, slayers.SWORD_CUT[0]]
+    poses = [shinobi.KNEEL[0], shinobi.THRUST[0], fighter.STANCE, fighter.PUNCH, fighter.DASH, athletes.LEAP, athletes.KICK_THRU, slayers.SWORD_CUT[0]]
     for look in looks:
         for pose in poses:
             c = _Canvas()

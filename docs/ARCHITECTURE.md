@@ -79,6 +79,9 @@ For a new sound, add its name to `SOUND_NAMES` and a branch in `_recipe` in `sou
 | `fighter.py` | `Look` (what a character wears), poses, `blend`, `draw_fighter` |
 | `saiyans.py` | Goku, Vegeta, `GOKU_FORMS` and `VEGETA_FORMS` |
 | `slayers.py` | the Demon Slayer swordsman, sword stances, the black blade |
+| `shinobi.py` | Wolf and Genichiro, sword stances, katana, gold lightning, deathblow and shock marks, silvergrass |
+| `mario.py`, `sonic.py` | sprites and level pieces (`pixel.py` draws letter-grid sprites) |
+| `motivator.py` | the Just Do It man and his poses |
 | `athletes.py` | basketball player, footballer, idol and their moves |
 | `effects.py` | `aura`, `crackles`, `motes`, `sweep_arc` (flame or water crescents) |
 
@@ -89,6 +92,13 @@ For a new sound, add its name to `SOUND_NAMES` and a branch in `_recipe` in `sou
   put in a hand.
 - **New Saiyan stage:** add a `Form` to both `GOKU_FORMS` and `VEGETA_FORMS` (same length); the clock and the
   celebration split their timeline by the count. Update `CLASH_FORMS` in `sound.py` too, and keep `CLASH_IMPACT` after `CLASH_STEP * CLASH_FORMS`.
+
+## Window Hopper (`sthud/hopper/`)
+
+`game.py` is the desktop platformer (its own Tk root, full-screen click-through overlay); the HUD starts it as a separate
+process with `--hopper` (`main.py` routes it before the single-instance guard), so it cannot slow the clock. `launcher.py`
+finds, closes and toggles it by its window title. The button is `app/hopper.py` (`HopperMixin`, drawn over the timer row
+while the pointer is over the HUD) and there is a tray item. Needs numpy for the screen scan (window edges only without it).
 
 ## Testing
 

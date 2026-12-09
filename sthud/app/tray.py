@@ -116,6 +116,7 @@ class TrayMixin:
                     pystray.MenuItem("Next Clock Style", lambda i, it: post(self.next_clock_style)),
                     pystray.MenuItem("Surprise Me", lambda i, it: post(self.surprise_me)),
                     pystray.MenuItem("Toggle Sound", lambda i, it: post(lambda: self._pref("sfx", not self.prefs.get("sfx", True), tab=True))),
+                    pystray.MenuItem("Window Hopper (open / close)", lambda i, it: post(self.toggle_hopper)),
                     pystray.MenuItem("Test Celebration", lambda i, it: post(lambda: self._celebrate(test=True))),
                     pystray.MenuItem("Reset Today",    lambda i, it: post(self._reset_today)),
                     pystray.Menu.SEPARATOR,

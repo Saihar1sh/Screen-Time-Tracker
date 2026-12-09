@@ -38,6 +38,7 @@ DEFAULT_PREFS = {
     # goal & fun
     "target_minutes": 510,
     "celebrate":      True,
+    "shenron_rude":   False,         # Shenron's order is "Go home, bitch!" instead of "Go home!"
     # behaviour
     "idle_fade":      False,
     "idle_opacity":   0.30,

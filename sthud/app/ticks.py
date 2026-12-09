@@ -8,6 +8,7 @@ import traceback
 
 from .. import config
 from ..config import HEARTBEAT_S, LOG_EXPORT_S
+from ..hopper import launcher
 from ..storage import DAY_TYPES, log_error
 from ..system import RESTART_SIGNAL
 from ..themes import PAUSED_FG
@@ -107,6 +108,7 @@ class TicksMixin:
         S = self._state()
         P = self._palette(S)
         bcol = self._border_color(P, S)
+        self._hopper_sync(P, S["now"])
         if self._last.get("border") != bcol:
             self.root.configure(bg=bcol)
             self._last["border"] = bcol
@@ -167,6 +169,7 @@ class TicksMixin:
         log_error("".join(traceback.format_exception(exc, val, tb)))
 
     def _quit(self, then=None):
+        launcher.close()              # the Window Hopper game, if it is open, saves and quits too
         self._shutdown("quit")        # a manual quit / restart: next launch resumes, never resets
         if then is not None:          # e.g. import data / start the new version, after the state is saved
             try:

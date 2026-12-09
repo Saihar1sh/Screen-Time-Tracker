@@ -13,6 +13,10 @@ from .updater import Updater, upd_log
 
 
 def main():
+    if "--hopper" in sys.argv:           # the Window Hopper game runs as its own process
+        from .hopper.game import run
+        run()
+        return
     if "--version" in sys.argv:
         try:
             sys.stdout.write(version.APP_VERSION + "\n")

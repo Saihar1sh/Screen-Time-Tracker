@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.4 - 2026-12-09
+
+- New clock styles in a Games category: **Sekiro Duel**, **Super Mario**, **Sonic Dash** and **Just Do It**, each with its own target celebration. Sekiro plays the lightning reversal (jump, catch it in mid-air, strike before landing, shock mark) and Shinobi Execution; Mario ends with Toad telling you the princess is already home; Sonic with Act Clear; Just Do It with "Get home. Do it!".
+- Shenron now asks "State your wish..." and answers "Go home!". An optional setting (Settings > FX & Sound, off by default) makes it ruder.
+- **Window Hopper**: a gamepad button appears in the HUD's top-right corner when the pointer is over it (and in the tray menu). It opens a little desktop platformer that runs across your windows, with its own menu. It needs nothing else installed and closes with the HUD.
+- Larger package: the app now includes numpy for Window Hopper's screen scan.
 ## 0.7.3 - 2026-12-04
 
 - Saiyan Clash: Vegeta is now Super Saiyan Blue Evolved while Goku is in Partial Ultra Instinct, and reaches Ultra Ego as Goku reaches Perfect Ultra Instinct.

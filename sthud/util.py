@@ -11,6 +11,10 @@ import math
 def clamp(v, lo=0.0, hi=1.0):
     return max(lo, min(hi, v))
 
+def lerp(a, b, t):
+    """The number a fraction t of the way from a to b."""
+    return a + (b - a) * t
+
 def ease_out(t):
     t = clamp(t)
     return 1 - (1 - t) ** 3

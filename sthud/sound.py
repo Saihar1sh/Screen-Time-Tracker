@@ -15,13 +15,27 @@ SR = 22050
 PACKS = {"anime": "Anime", "retro": "Retro", "soft": "Soft", "scifi": "Sci-Fi"}
 
 SOUND_NAMES = ["click", "tab", "ripple", "style", "theme", "pause", "resume", "dice",
-               "hour", "notify", "warn", "win", "boot", "error", "thunder", "clash"]
+               "hour", "notify", "warn", "win", "boot", "error", "thunder", "clash", "deathblow", "course", "zone", "doit"]
 # seconds at which lightning strikes in the Shenron finale (the "thunder" sound follows them)
 THUNDER_STRIKES = (1.15, 1.9, 2.55, 3.05, 4.4, 5.9, 7.3, 8.1, 9.4)
 # the Saiyan Clash finale: one power-up every CLASH_STEP seconds, then the fists meet
 CLASH_STEP, CLASH_FORMS, CLASH_IMPACT = 0.8, 8, 7.2
+# the Sekiro finale: deflects, armour thrown off, lightning called down, hurled, caught (and held in slow
+# motion), thrown back, the deathblow
+SEKIRO_CLASHES = (1.0, 1.75, 2.35, 2.85, 3.3)
+SEKIRO_UNARMOUR, SEKIRO_BOLT, SEKIRO_HURL, SEKIRO_CATCH = 3.85, 4.45, 5.3, 5.6
+SEKIRO_REVERSAL, SEKIRO_DEATHBLOW = 6.8, 8.35
+# the Mario finale: grab the flag, reach its foot, Toad appears, speaks twice, "go home"
+MARIO_GRAB, MARIO_DOWN, MARIO_TOAD, MARIO_HOME = 1.8, 3.1, 4.8, 7.9
+MARIO_LINES = (5.0, 5.95)
+# the Sonic finale: round the loop, the sign spins, act clear, "gotta go... home", spin dash away
+SONIC_LOOP = (0.8, 1.7)
+SONIC_SIGN, SONIC_CLEAR, SONIC_GOTTA, SONIC_HOME, SONIC_ZOOM = 2.3, 4.2, 7.2, 8.15, 9.2
+# the Just Do It finale: four lines, then the shout
+MEME_LINES = (0.5, 2.2, 4.1, 6.0)
+MEME_BOOM = 7.4
 UI_SOUNDS = {"click", "tab", "ripple"}
-PRIORITY = {"thunder": 3, "clash": 3, "win": 3, "hour": 2, "notify": 2, "warn": 2, "boot": 1}
+PRIORITY = {"thunder": 3, "clash": 3, "deathblow": 3, "course": 3, "zone": 3, "doit": 3, "win": 3, "hour": 2, "notify": 2, "warn": 2, "boot": 1}
 
 N = {"C5": 523.25, "D5": 587.33, "E5": 659.25, "G5": 783.99, "A5": 880.0, "B5": 987.77,
      "C6": 1046.5, "D6": 1174.66, "E6": 1318.5, "G6": 1568.0, "A6": 1760.0, "C7": 2093.0,
@@ -184,6 +198,74 @@ def _recipe(name, pack):
         _add(buf, CLASH_IMPACT, _voice("soft", 49.0, 2.2, 1.2))
         for f, v in ((130.81, 0.32), (196.0, 0.28), (261.63, 0.24), (329.63, 0.18), (523.25, 0.12)):
             _add(buf, CLASH_IMPACT + 0.3, _voice("soft", f, 3.0, v))
+    elif name == "deathblow":
+        _add(buf, 0, _noise(4.6, 0.16, rng, 0.01, 0.05))                          # wind in the grass
+        for i, at in enumerate(SEKIRO_CLASHES):                                   # steel on steel
+            _add(buf, at, _rumble(0.09, 2.2, rng, 0.8, 40.0, 900.0))
+            _add(buf, at, _voice("anime", 1320 + 70 * i, 0.45, 0.8))
+            _add(buf, at, _voice("anime", 1975 + 55 * i, 0.28, 0.45))
+        _add(buf, SEKIRO_UNARMOUR, _rumble(0.5, 2.6, rng, 0.12, 7.0, 150.0))
+        _add(buf, SEKIRO_HURL - 0.25, _sweep("anime", 180, 700, 0.25, 0.5))       # the leap
+        held = SEKIRO_REVERSAL - SEKIRO_CATCH
+        _add(buf, SEKIRO_CATCH, _noise(held, 0.9, rng, 0.9, 0.6))                  # caught, crackling
+        _add(buf, SEKIRO_CATCH, _sweep("anime", 130, 55, held, 0.55))             # time slows
+        for at, big in ((SEKIRO_BOLT, 0.8), (SEKIRO_HURL, 0.6), (SEKIRO_REVERSAL, 1.0)):   # called, hurled, thrown back
+            _add(buf, at, _rumble(0.22, 2.4 * big, rng, 0.62, 18.0, 900.0))
+            _add(buf, at + 0.03, _rumble(0.9, 4.5 * big, rng, 0.06, 3.5, 80.0))
+        _add(buf, SEKIRO_DEATHBLOW - 0.45, _noise(0.5, 1.0, rng, 0.05, 0.8))       # the rush
+        _add(buf, SEKIRO_DEATHBLOW, _voice("anime", 2093.0, 0.7, 0.9))
+        _add(buf, SEKIRO_DEATHBLOW, _rumble(0.3, 3.4, rng, 0.6, 14.0, 900.0))
+        _add(buf, SEKIRO_DEATHBLOW + 0.02, _rumble(2.6, 8.0, rng, 0.028, 1.7, 60.0))
+        for at in (SEKIRO_DEATHBLOW + 0.55, SEKIRO_DEATHBLOW + 1.15):              # temple drum
+            _add(buf, at, _voice("soft", 62.0, 0.9, 1.3))
+        for f, v in ((110.0, 0.30), (164.81, 0.24), (220.0, 0.20), (261.63, 0.13)):
+            _add(buf, SEKIRO_DEATHBLOW + 0.55, _voice("soft", f, 2.05, v))
+    elif name == "course":                                # an 8-bit flag-and-fanfare of our own
+        def chip(at, f, d, v=0.8):
+            _add(buf, at, _voice("retro", f, d, v))
+
+        for i in range(8):                                                        # running up
+            chip(0.1 + i * 0.1, 196.0 * 2 ** (i / 12), 0.07, 0.35)
+        _add(buf, 0.9, _sweep("retro", 260, 820, 0.35, 0.6))                      # the leap
+        _add(buf, MARIO_GRAB, _sweep("retro", 1250, 240, MARIO_DOWN - MARIO_GRAB, 0.7))
+        for i, f in enumerate((N["G4"], N["C5"], N["E5"], N["G5"], N["E5"], N["A5"], N["C6"])):
+            chip(MARIO_DOWN + 0.1 + i * 0.13, f, 0.16)
+        _add(buf, MARIO_TOAD, _sweep("retro", 300, 900, 0.2, 0.6))
+        for at, letters in ((MARIO_LINES[0], 10), (MARIO_LINES[1], 16)):          # Toad talking
+            for i in range(letters):
+                chip(at + i * 0.055, 620 + (i * 97) % 260, 0.035, 0.3)
+        for i, f in enumerate((N["C5"], N["G5"], N["E5"], N["C6"])):              # go home!
+            chip(MARIO_HOME + i * 0.11, f, 0.2, 1.0)
+        for f in (N["C5"], N["E5"], N["G5"], N["C6"]):
+            chip(MARIO_HOME + 0.5, f, 1.3, 0.7)
+        for i in range(12):
+            chip(MARIO_HOME + 0.8 + i * 0.14, 330.0 - i * 8, 0.06, 0.35)           # footsteps fading off
+    elif name == "zone":
+        for i in range(9):                                                        # rings
+            at = 0.15 + i * 0.22
+            _add(buf, at, _voice("anime", N["E6"], 0.16, 0.5)); _add(buf, at + 0.04, _voice("anime", N["C7"], 0.3, 0.45))
+        _add(buf, SONIC_LOOP[0], _sweep("scifi", 220, 900, SONIC_LOOP[1] - SONIC_LOOP[0], 0.7))
+        for i in range(16):                                                       # the sign spinning down
+            at = SONIC_SIGN + (SONIC_CLEAR - SONIC_SIGN) * (i / 16) ** 1.7
+            _add(buf, at, _voice("scifi", 520 + 26 * i, 0.08, 0.55))
+        for i, f in enumerate((N["E5"], N["G5"], N["B5"], N["E6"], N["D6"], N["E6"])):
+            _add(buf, SONIC_CLEAR + i * 0.12, _voice("anime", f, 0.5, 0.9))
+        for i in range(22):                                                       # the tally
+            _add(buf, SONIC_CLEAR + 0.9 + i * 0.065, _voice("retro", 990.0, 0.03, 0.25))
+        _add(buf, SONIC_GOTTA, _voice("scifi", N["A5"], 0.35, 0.8))
+        _add(buf, SONIC_HOME, _voice("anime", N["C6"], 0.8, 1.0)); _add(buf, SONIC_HOME, _voice("anime", N["G5"], 0.8, 0.8))
+        _add(buf, SONIC_ZOOM - 0.5, _sweep("scifi", 160, 1400, 0.5, 0.9))          # spin dash
+        _add(buf, SONIC_ZOOM, _rumble(1.2, 5.5, rng, 0.2, 3.0, 120.0))
+        _add(buf, SONIC_ZOOM, _noise(0.9, 1.4, rng, 0.5, 0.05))
+    elif name == "doit":
+        for i, at in enumerate(MEME_LINES):                                       # each line lands on a hit
+            _add(buf, at, _rumble(0.45, 2.0 + 0.5 * i, rng, 0.08, 9.0, 300.0))
+            _add(buf, at, _voice("soft", 98.0 * 2 ** (i / 12), 0.5, 0.8))
+        _add(buf, MEME_LINES[3], _sweep("anime", 90, 620, MEME_BOOM - MEME_LINES[3], 0.9))   # the wind-up
+        _add(buf, MEME_BOOM, _rumble(0.35, 3.6, rng, 0.55, 12.0, 900.0))
+        _add(buf, MEME_BOOM + 0.02, _rumble(2.6, 8.0, rng, 0.035, 1.7, 60.0))
+        for f, v in ((130.81, 0.34), (196.0, 0.30), (261.63, 0.26), (329.63, 0.2), (392.0, 0.14)):
+            _add(buf, MEME_BOOM, _voice("soft", f, 3.2, v))
     peak = max((abs(v) for v in buf), default=1.0) or 1.0
     return buf, peak
 

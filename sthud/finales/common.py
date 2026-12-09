@@ -24,6 +24,23 @@ class FinaleToolkit:
             c.create_text(x + dx, y + dy, text=text, fill=edge, font=font)
         c.create_text(x, y, text=text, fill=fill, font=font)
 
+    def _fin_bubble(self, c, cx, cy, rx, ry, mouth, lines, px, pop, u, ink="#141018", paper="#ffffff"):
+        """A speech bubble with its tail to the speaker's mouth; pop (0..1) grows it in."""
+        pop = 0.55 + 0.45 * ease_out(max(0.0, min(1.0, pop)))
+        rx, ry, px = rx * pop, ry * pop, px * pop
+        wide = max(2, 3 * u)
+        dx, dy = mouth[0] - cx, mouth[1] - cy
+        d = math.hypot(dx / rx, dy / ry) or 1.0
+        ex, ey = cx + dx / d * 0.9, cy + dy / d * 0.9                 # where the tail leaves the bubble
+        n = math.hypot(dx, dy) or 1.0
+        sx, sy = -dy / n * 17 * u, dx / n * 17 * u
+        c.create_polygon(ex + sx, ey + sy, mouth[0], mouth[1], ex - sx, ey - sy, fill=paper, outline=ink, width=wide)
+        c.create_oval(cx - rx, cy - ry, cx + rx, cy + ry, fill=paper, outline=ink, width=wide)
+        size = min(self._fit_exact(line, rx * 1.7, px) for line in lines)
+        for i, line in enumerate(lines):
+            y = cy + (i - (len(lines) - 1) / 2) * size * 1.15
+            c.create_text(cx, y, text=line, fill=ink, font=(self.prefs.get("font", "Consolas"), -max(8, int(size)), "bold"))
+
     @staticmethod
     def _fin_sky(c, W, H, top, bot, n=28):
         for i in range(n):

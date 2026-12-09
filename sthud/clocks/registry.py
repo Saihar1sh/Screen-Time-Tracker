@@ -10,6 +10,7 @@ STYLE_CATS = [
     ('fav', '★ Favourites'),
     ('sport', '🏐 Sports'),
     ('adv', '⚔ Adventure'),
+    ('game', '🎮 Games'),
     ('magic', '✨ Magic'),
     ('cute', '🌸 Cute & calm'),
     ('tech', '🤖 Tech & music'),

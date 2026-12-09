@@ -63,6 +63,10 @@ class Look:
     number: str = None               # shirt number
     mark: str = None                 # "M" on the forehead
     torn: str = None                 # what is left of broken armour (its colour), plus scuffs
+    scarf: str = None                # wound round the neck, the end trailing behind
+    prosthetic: str = None           # the far forearm and hand are a wooden, banded arm of this colour
+    samurai: str = None              # laced samurai armour: chest, shoulder and thigh plates
+    beard: str = None
     height: float = 1.0
 
 
@@ -151,8 +155,20 @@ def draw_fighter(c, x, fy, u, pose, look, face=1, tone=None, shout=False):
             limb(c, (_mix(el, ha, 0.60), _mix(el, ha, 0.86)), (3.9 * u, 3.6 * u), (col(look.wrist, back),), line, ow * 0.7)
         if look.glove:
             limb(c, (_mix(el, ha, 0.52), ha), (3.9 * u, 3.4 * u), (col(look.glove, back),), line, ow * 0.7)
+        hand = look.glove or look.skin
+        if look.prosthetic and back:
+            hand = look.prosthetic
+            limb(c, (el, ha), (4.4 * u, 3.4 * u), (col(look.prosthetic),), line, ow)
+            for k in (0.22, 0.5, 0.78):                               # iron bands
+                q0, q1 = _mix(el, ha, k - 0.05), _mix(el, ha, k + 0.05)
+                limb(c, (q0, q1), (4.4 * u, 4.2 * u), (col("#4a3a28"),), line, ow * 0.5)
+        if look.samurai:                                              # shoulder plate
+            limb(c, (sh, _mix(sh, el, 0.62)), (7.6 * u, 6.8 * u), (col(look.samurai, back),), line, ow)
+            for k in (0.12, 0.34, 0.56):
+                q = _mix(sh, el, k)
+                c.create_line(q[0] - 6 * u, q[1] + 1.5 * u, q[0] + 6 * u, q[1] - 1.5 * u, fill=col(look.trim, back), width=thin)
         r = 4.5 * u
-        c.create_oval(ha[0] - r, ha[1] - r, ha[0] + r, ha[1] + r, fill=col(look.glove or look.skin, back), outline=line, width=thin)
+        c.create_oval(ha[0] - r, ha[1] - r, ha[0] + r, ha[1] + r, fill=col(hand, back), outline=line, width=thin)
         dx, dy = ha[0] - el[0], ha[1] - el[1]
         m = math.hypot(dx, dy) or 1.0
         dx, dy = dx / m, dy / m
@@ -229,6 +245,15 @@ def draw_fighter(c, x, fy, u, pose, look, face=1, tone=None, shout=False):
             c.create_line(*body(k, -w_), *body(k - 1.0, 0.5), *body(k, w_), fill=col(look.trim), width=max(1.0, 1.4 * u))
         for out in (-7.5, 7.5):                                       # shoulder straps
             limb(c, (body(11.5, out * 0.55), body(7.0, out * 1.45)), (2.8 * u, 3.4 * u), (col(look.trim),), line, ow * 0.7)
+    if look.samurai:
+        for off in (-7.5, 0.0, 7.5):                                  # thigh plates
+            poly((body(1.5, off - 3.8, hip), body(1.5, off + 3.8, hip), body(-12.5, off * 1.35 + 4.0, hip), body(-12.5, off * 1.35 - 4.0, hip)),
+                 col(look.samurai), width=thin)
+            c.create_line(*body(-8.0, off * 1.24 - 3.6, hip), *body(-8.0, off * 1.24 + 3.6, hip), fill=col(look.trim), width=thin)
+        poly((body(1.0, -8.2, hip), body(1.0, 7.8, hip), body(0.5, 11.0), body(9.5, 10.4), body(11.8, 3.0), body(11.2, -5.0),
+              body(7.5, -11.8), body(-1.0, -11.0)), col(look.samurai), width=thin)
+        for k, reach in ((6.5, 9.8), (1.5, 9.8), (-3.5, 9.0), (-8.5, 8.2)):
+            c.create_line(*body(k, -reach), *body(k - 0.8, reach * 0.95), fill=col(look.trim), width=max(1.0, 1.1 * u))
     if look.torn:                                                    # one strap and a shard still hang on
         poly((body(12.2, -8.5), body(11.5, -1.5), body(6.0, -3.5), body(7.5, -6.0), body(-1.0, -2.0), body(-2.5, -6.0), body(-9.5, -3.0),
               body(-8.5, -10.0), body(0.0, -11.5), body(8.0, -12.0)), col(look.torn), width=thin)
@@ -266,8 +291,14 @@ def draw_fighter(c, x, fy, u, pose, look, face=1, tone=None, shout=False):
 
     # ── neck, head, face, hair ──────────────────────────────────────────────
     limb(c, (body(9.0, 0.0), _mix(body(9.0, 0.0), head, 0.75)), (4.0 * u, 3.6 * u), (col(look.skin),), line, ow * 0.7)
+    if look.scarf:                                                    # the loose end streams behind
+        poly((body(11.0, -3.0), body(13.0, -15.0), body(8.0, -27.0), body(9.5, -33.0), body(2.5, -26.0), body(4.5, -15.0), body(7.0, -6.0)),
+             col(look.scarf, True), width=thin)
     poly([hp(q) for q in FACE], col(look.skin), width=max(1.0, ow))
     poly([hp(q) for q in ((-0.55, 0.50), (0.05, 0.94), (0.50, 1.06), (0.02, 0.62))], col("#dba076"), outline="")
+    if look.beard:
+        poly([hp(q) for q in ((-0.52, 0.30), (-0.12, 0.62), (0.38, 0.46), (0.94, 0.46), (0.90, 0.80), (0.60, 1.26), (0.04, 1.16),
+                              (-0.58, 0.66))], col(look.beard), width=thin)
     ex, ey = hp((-0.42, 0.16))
     c.create_oval(ex - R * 0.22, ey - R * 0.26, ex + R * 0.22, ey + R * 0.26, fill=col(look.skin), outline=line)
     poly([hp(q) for q in ((0.30, -0.02), (0.88, 0.07), (0.78, 0.29), (0.42, 0.24))], tone("#ffffff"), width=max(1.0, thin * 0.7))
@@ -299,5 +330,7 @@ def draw_fighter(c, x, fy, u, pose, look, face=1, tone=None, shout=False):
         mx, my, r = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, abs(b[0] - a[0]) * 0.32
         c.create_oval(mx - r, my - r, mx + r, my + r, fill=tone("#c5232b"), outline="")
 
+    if look.scarf:
+        limb(c, (body(10.0, -6.5), body(8.8, 0.5), body(11.0, 5.5)), (3.8 * u, 4.0 * u, 3.2 * u), (col(look.scarf),) * 2, line, ow * 0.7)
     arm("f", False)
     return P

@@ -27,6 +27,7 @@ class FxTabMixin:
         self._seg(card, [(n, k) for k, n in CELEBRATIONS], self.prefs.get("celebrate_style", "random"),
                   lambda v: self._pref("celebrate_style", v))
         self._toggle(card, "Big themed finale that matches the clock", "finale", True).pack(fill="x", pady=(3, 0))
+        self._toggle(card, "Shenron swears: “Go home, bitch!”", "shenron_rude", False).pack(fill="x", pady=(3, 0))
         title = finale_spec(self.finale_scene()).title
         tk.Label(card, text=f"This clock’s finale:  {title}", fg=UI["muted"], bg=UI["card"],
                  font=("Segoe UI", 7)).pack(anchor="w")

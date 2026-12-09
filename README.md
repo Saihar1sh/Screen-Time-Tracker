@@ -2,11 +2,27 @@
 
 *by **SHM Tools***
 
-A small always-on-top overlay for Windows that tracks your **work screen time** towards a daily target (default 8 h 30 m, counted from 09:00 IST), keeps a daily logbook (log-on time, lock/unlock times, day end, work time), and shows it with 52 clock styles — including Goku against Vegeta, a One Piece voyage, Haikyuu matches that finish exactly when your day does, a titan wall, a breathing blade and a rainy bus stop.
+A small always-on-top overlay for Windows that tracks your **work screen time** towards a daily target (default 8 h 30 m, counted from 09:00 IST), keeps a daily logbook (log-on time, lock/unlock times, day end, work time), and shows it with 56 clock styles — including Goku against Vegeta, a One Piece voyage, Haikyuu matches that finish exactly when your day does, a titan wall, a breathing blade and a rainy bus stop.
 
 ## Target celebrations
 
 When the daily target is reached, a large scene matching your clock plays for about 11 seconds (click to close): Dragon Balls summons Shenron with thunder and lightning, Saiyan Clash runs through every form before the fists meet, Breathing Blade dances the Sun Breathing, the One Piece clocks make landfall, the Haikyuu clocks lift the trophy, Titan Wall, Hollow Purple, Ego Striker, System Quest and Rainy Bus Stop each have their own, and the classic clocks get fireworks. Preview or disable it under *Settings → FX & Sound*.
+
+## Games and memes
+
+- **Super Mario:** Mario runs the level all day (a coin for every minute worked) and rides the flag down at your target. The celebration ends with Toad: the princess is already at home, so go home.
+- **Sonic Dash:** Sonic runs three acts, a ring a minute, to the goal sign. After the tally: gotta go... go home.
+- **Just Do It:** a motivator who yells harder as the day goes on, then tells you to get home. Do it.
+
+Shenron ends the Dragon Ball celebration with "Go home!"; *Settings → FX & Sound → Shenron swears* makes it "Go home, bitch!" (off by default).
+
+## Window Hopper
+
+Move the pointer over the HUD and a small gamepad button shows in its top-right corner (also in the tray menu). Click it to open **Window Hopper**: a little character runs across your real screen and jumps around grabbing stars, standing on the top edges of your windows and on anything drawn on screen (tabs, toolbars, lines of text). Its menu opens with it (autopilot, show platforms, screen-scan, arrow-key control, character size); click the button again, the menu's ✕ or Ctrl+Shift+Q to close it. It runs as its own process and is closed when the HUD quits. While it is open it reads the arrow keys and F5-F10 from any app (F9 turns that off, F10 autopilot). Settings are saved in `hopper_settings.json` in the data folder.
+
+## Sekiro Duel
+
+Wolf fights Genichiro Ashina in the silvergrass. The day is three deathblow marks: the posture bar fills through each third, and in the last one the armour comes off and the lightning starts. At the target the deathblow lands, and the celebration plays the whole duel: deflects, lightning thrown back, Shinobi Execution.
 
 ## Saiyan Clash
 
