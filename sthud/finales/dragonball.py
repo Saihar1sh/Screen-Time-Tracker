@@ -3,9 +3,10 @@ import math
 import random
 
 from .registry import FinaleSpec
-from ..art.effects import aura, crackles, motes
-from ..art.fighter import DASH, POWER, PUNCH, STANCE, blend, draw_fighter, limb
-from ..art.saiyans import GOKU_FORMS, STAGE_COUNT, VEGETA_FORMS, goku, vegeta
+from ..art import sprites
+from ..art.effects import crackles, motes
+from ..art.fighter import limb
+from ..art.saiyans import GOKU_FORMS, STAGE_COUNT, VEGETA_FORMS
 from ..sound import CLASH_IMPACT, CLASH_STEP, THUNDER_STRIKES
 from ..util import _smooth, clamp, ease_in, ease_out, lerp_color, polar, star4
 
@@ -226,9 +227,10 @@ class DragonballScenes:
         top = lerp_color("#05060f", "#ffffff", max(flash * 0.35, boom * 0.9))
         bot = lerp_color(lerp_color("#141c36", glow, 0.5 if hit >= 0 else 0.34), "#ffffff", max(flash * 0.5, boom * 0.9))
         self._fin_sky(c, W, H, top, bot)
-        mid, gy = W / 2 + sx, H * 0.90 + sy
-        uf = 2.05 * u
-        iy = gy - 66 * uf
+        mid, gy = W / 2 + sx, H * 0.93 + sy
+        tall = H * 0.62                                             # how tall the fighters stand
+        uf = tall / 125
+        iy = gy - 0.57 * tall
         if hit >= 0:
             self._fin_rays(c, mid, iy, W * 0.8, t, "#c9b8ff", lerp_color(top, bot, 0.5), n=26, speed=40)
         else:
@@ -244,35 +246,32 @@ class DragonballScenes:
                               mid + a * 250 * u * reach, gy + (12 + (k % 2) * 24) * u, fill="#08060a", width=max(2, 3.5 * u))
 
         grow = ease_out(min(1.0, since / 0.3)) if stage < STAGE_COUNT - 1 else 1.0
-        home = 0.215 * W
-        if hit >= 0:
-            pose = PUNCH
-        elif dash > 0:
-            pose = blend(blend(POWER, DASH, min(1.0, dash * 3)), PUNCH, ease_in(clamp((dash - 0.7) / 0.3)))
-        else:
-            pose = blend(STANCE, POWER, ease_out(since / 0.28)) if stage else STANCE
+        home = 0.2 * W
         sky_here = lerp_color(top, bot, 0.62)
         shiver = math.sin(t * 70) * 1.6 * u if hit >= 0 else 0.0
-        for side, form, look in ((1, gform, goku(gform)), (-1, vform, vegeta(vform))):
-            reach = 49 * uf * look.height                           # how far the punching fist sticks out
-            meet = W / 2 - reach
+        fighters = []
+        for side, form in ((1, gform), (-1, vform)):
+            if side > 0:                                            # Goku: poses with the moment
+                pose = "crouch" if dash > 0.2 or hit >= 0 else "back" if stage and t < ramp and since < 0.4 else "stance"
+                name, flip, fist = f"goku_{pose}_{form.key}", pose == "crouch", 0.32
+            else:
+                name, flip, fist = f"vegeta_guard_{form.key}", False, 0.19
+            meet = W / 2 - fist * sprites.size(name, tall)[0] - 30 * u  # where his fist reaches the middle
             off = home + (meet - home) * ease_in(dash)
             fx_ = (off if side > 0 else W - off) + sx + side * shiver
-            lift = math.sin(dash * math.pi) * 22 * u
-            fy = gy - lift - (66 * uf * (1 - look.height) if hit >= 0 else 0)
+            fy = gy - math.sin(dash * math.pi) * 22 * u
+            fighters.append((side, form, name, flip, fx_, fy))
+        for side, form, name, flip, fx_, fy in fighters:             # both auras first, so neither hides a fighter
             if form.aura:
-                aura(c, fx_, fy, uf * (0.82 + 0.18 * grow) * form.swell, form.aura, sky_here, t * 1.2, flame=form.flame,
-                     power=1.0 + 0.12 * flash + 0.1 * boom, seed=side)
-            if 0 < dash < 1:                                        # after-images and speed lines
-                for k in (2, 1):
-                    ghost = form.aura or "#7f97e0"
-                    draw_fighter(c, fx_ - side * k * 62 * u * dash, fy, uf, pose, look, face=side,
-                                 tone=lambda col, g=ghost, k=k: lerp_color(lerp_color(col, g, 0.65), sky_here, 0.28 * k))
-                for i in range(9):
-                    y = fy - (12 + i * 12) * uf
-                    x = fx_ - side * (30 + (i * 37) % 60) * u
-                    c.create_line(x, y, x - side * (70 + (i * 53) % 110) * u * dash, y, fill="#eaf2ff", width=max(1, 2 * u))
-            draw_fighter(c, fx_, fy, uf, pose, look, face=side, shout=stage > 0 or dash > 0)
+                swell = (0.92 + 0.16 * grow + 0.12 * flash + 0.1 * boom) * form.swell
+                sprites.draw(c, f"aura_{form.aura[1:]}_{int(t * 10 + side) % 3}", fx_, fy + 22 * u, tall * swell)
+        for side, form, name, flip, fx_, fy in fighters:
+            if 0 < dash < 1:                                        # speed lines
+                for i in range(11):
+                    y = fy - (14 + i * 20) * u
+                    x = fx_ - side * (40 + (i * 37) % 70) * u
+                    c.create_line(x, y, x - side * (70 + (i * 53) % 130) * u * dash, y, fill="#eaf2ff", width=max(1, 2 * u))
+            sprites.draw(c, name, fx_, fy + 3 * u, tall * (1 + 0.04 * flash), flip=flip)
             if form.bolts or hit >= 0:
                 crackles(c, fx_, fy, uf, "#aeeaff", t, n=4, seed=side + 4)
             if form.sparks:
@@ -280,7 +279,7 @@ class DragonballScenes:
             if flash > 0:
                 for k in (0.0, 0.3):
                     r = (30 + 190 * (1 - flash) + 90 * k) * u
-                    c.create_oval(fx_ - r, fy - 56 * uf - r, fx_ + r, fy - 56 * uf + r,
+                    c.create_oval(fx_ - r, fy - 0.45 * tall - r, fx_ + r, fy - 0.45 * tall + r,
                                   outline=lerp_color(sky_here, "#ffffff", flash * (1 - k)), width=max(1, 6 * u * flash))
 
         if hit >= 0:

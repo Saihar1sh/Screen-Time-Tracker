@@ -45,6 +45,7 @@ python -m PyInstaller --noconfirm --clean --onefile --noconsole `
     --hidden-import pystray._win32 `
     --hidden-import win32timezone `
     --paths $stage `
+    --add-data "$(Join-Path $stage 'sthud\art\pictures');sthud/art/pictures" `
     (Join-Path $stage "screen_time_hud.py")
 if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed" }
 

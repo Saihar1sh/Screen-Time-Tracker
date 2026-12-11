@@ -50,7 +50,7 @@ class SonicClocks:
         sonic.checker_ground(c, 0, w, ground, h, scroll, 9 * k, toned)
 
         x = w * 0.28
-        u = 0.86 * k
+        u = 1.0 * k
         if met:
             sonic.goal_sign(c, sign_x, ground, 13 * k, now * 9, True, toned)
             sonic.sonic(c, x + 24 * k, ground, u * 1.1, "point" if int(now * 0.6) % 3 else "tap", t, 1, toned)

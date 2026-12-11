@@ -8,6 +8,7 @@ import math
 import random
 
 from .registry import ClockSpec
+from ..art import sprites
 from ..art.effects import aura, crackles, motes
 from ..art.fighter import DASH, PUNCH, STANCE, blend, draw_fighter
 from ..art.saiyans import GOKU_FORMS, STAGE_COUNT, VEGETA_FORMS, goku, vegeta
@@ -68,13 +69,35 @@ class SaiyanClocks:
             x = start + (close - start) * clamp(pct)
         floating = (math.sin(t * 2.3) * 1.2 - 1.5) if gform.aura and run else 0.0
         mid_bg = lerp_color(sky_top, lerp_color(bottoms[0], bottoms[1], 0.5), 0.65)
+        # hand-drawn fighters, if their pictures are on this computer
+        art_h = h * 0.70
+        goku_art = f"goku_{'crouch' if met or pct > 0.93 else 'back' if change > 0.15 else 'stance'}_{gform.key}"
+        vegeta_art = f"vegeta_guard_{vform.key}"
+        art = sprites.available(goku_art, vegeta_art)
+        if art and met:                                                  # lunge until fist meets fist
+            lunge = (1 - punching) * 13 * u
+            x_goku = mid - 0.32 * sprites.size(goku_art, art_h)[0] - 11 - lunge
+            x_vegeta = mid + 0.19 * sprites.size(vegeta_art, art_h)[0] + 11 + lunge
+        if art:                                                          # both auras first, so neither covers a fighter
+            for side, form, fx_ in ((1, gform, x_goku if met else x), (-1, vform, x_vegeta if met else w - x)):
+                flames = f"aura_{(form.aura or '#000000')[1:]}_{int(t * 9 + side) % 3}"
+                if sprites.available(flames):
+                    sprites.draw(c, flames, fx_, ground + 4, art_h * 1.08 * form.swell * (1 + 0.12 * (change > 0.15)),
+                                 fade=0.0 if run else 0.55)
         for side, form, make, fx_ in ((1, gform, goku, x), (-1, vform, vegeta, w - x)):
             look = make(form)
             bg_here = lerp_color(sky_top, bottoms[side < 0], 0.65)
             fy = ground + (floating if side > 0 else -floating - 3 if floating else 0)
-            if form.aura:
+            if art and met:
+                fx_ = x_goku if side > 0 else x_vegeta
+            if form.aura and not art:
                 aura(c, fx_, fy, u * (1 + 0.18 * change) * form.swell, toned(form.aura), bg_here, t, flame=form.flame, seed=side)
-            draw_fighter(c, fx_, fy, u, pose, look, face=side, tone=toned, shout=met or change > 0.15)
+            if art:
+                # the crouch reference faces left, so it is mirrored to face his rival
+                sprites.draw(c, goku_art if side > 0 else vegeta_art, fx_, fy + 2, art_h,
+                             flip=side > 0 and "_crouch_" in goku_art, fade=0.0 if run else 0.55)
+            else:
+                draw_fighter(c, fx_, fy, u, pose, look, face=side, tone=toned, shout=met or change > 0.15)
             if form.bolts and run:
                 crackles(c, fx_, fy, u, toned("#9fe6ff"), now, n=3, seed=side + 2)
             if form.sparks and run:
@@ -86,7 +109,7 @@ class SaiyanClocks:
                                   outline=lerp_color(bg_here, "#ffffff", change * (1 - k)), width=max(1, 3 * change))
 
         if met:                                                          # fists meet in the middle
-            iy = ground - 67 * u
+            iy = ground + 2 - 0.58 * art_h if art else ground - 67 * u
             power = punching ** 2
             for k in range(3):
                 ph = (now * 1.3 + k / 3.0) % 1.0

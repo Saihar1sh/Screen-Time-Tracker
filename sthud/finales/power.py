@@ -2,6 +2,7 @@
 import math
 
 from .registry import FinaleSpec
+from ..art import sprites
 from ..art.effects import aura, crackles, motes
 from ..art.fighter import CHARGE, FIRE, POWER, STANCE, blend, draw_fighter
 from ..art.saiyans import GOKU_FORMS, VEGETA_FORMS, goku, vegeta
@@ -61,19 +62,18 @@ class PowerScenes:
         k = ease_out(clamp(t / 1.5))
         self._fin_rays(c, cx, gy - 90 * u, W * 0.75 * k, t, "#ffd23a", "#1c1608", n=24, speed=30)
         uf = 2.15 * u
-        sky = "#2a2008"
         quake = (1.2 * u if t < 1.7 else 7 * u * burst) * math.sin(t * 61)
         grow = ease_out(clamp((t - 1.7) / 0.35))
-        if t < 1.7:                                                  # ki gathering
-            aura(c, cx + quake, gy, uf * (0.55 + 0.3 * k), "#dfe8ff", sky, t, flame=True, seed=3)
-        else:
-            aura(c, cx + quake, gy, uf * (0.9 + 0.22 * grow), form.aura, sky, t * 1.2, power=1.0 + 0.1 * burst)
+        tall = H * 0.66
+        if t >= 1.7:
+            sprites.draw(c, f"aura_{form.aura[1:]}_{int(t * 10) % 3}", cx + quake, gy + 24 * u, tall * (1.05 + 0.2 * grow + 0.1 * burst))
+        else:                                                        # ki gathering
+            sprites.draw(c, f"aura_e4ecff_{int(t * 10) % 3}", cx + quake, gy + 14 * u, tall * (0.6 + 0.35 * k))
         c.create_rectangle(0, gy, W, H, fill="#241a10", outline="")
         for i in range(9):
             a = -80 + i * 20
             c.create_line(cx, gy + 4 * u, cx + math.sin(math.radians(a)) * 250 * u * k, gy + (14 + (i % 3) * 12) * u, fill="#ffd23a" if int(t * 8 + i) % 3 else "#6b5320", width=2)
-        pose = blend(STANCE, POWER, ease_out(clamp((t - 0.4) / 0.6)))
-        draw_fighter(c, cx + quake, gy, uf, pose, vegeta(form), face=1, shout=t > 0.9)
+        sprites.draw(c, f"vegeta_guard_{form.key}", cx + quake, gy + 4 * u, tall)
         if t >= 1.7:
             crackles(c, cx, gy, uf, "#bfefff", t, n=5, seed=7)
             motes(c, cx, gy, uf, "#fff6c0", t, n=12, seed=7)

@@ -10,9 +10,10 @@ import pytest
 from sthud import config, settings, sound, storage, updater, version
 from sthud.app import updates
 from sthud.art import athletes, fighter, motivator, saiyans, shinobi, slayers
-from sthud.art import mario as mario_art, sonic as sonic_art
+from sthud.art import mario as mario_art, sprites
 from sthud.app.hud import ScreenTimeHUD
 from sthud.clocks import ANIME_KEYS, CLOCK_STYLES, REGISTRY, STYLE_CATS
+from sthud.clocks.fusion import dance_step
 from sthud.clocks.meme import chant
 from sthud.clocks.saiyan import saiyan_stage
 from sthud.clocks.sekiro import sekiro_phase
@@ -389,6 +390,15 @@ def test_game_and_meme_clocks_have_their_own_celebration(key, sound_name, climax
     assert climax < len(buf) / sound.SR <= FINALE_SECONDS
 
 
+def test_the_fusion_dance_runs_its_beats_in_order_and_finishes_in_time():
+    assert dance_step(0.0) == ("stand", "")
+    assert [dance_step(t, 0.0)[0] for t in (0.1, 1.0, 1.9, 3.0)] == ["ready", "swing", "sion", "ha"]
+    beats = [sound.FUSION_READY, sound.FUSION_FU, sound.FUSION_SION, sound.FUSION_HA, sound.FUSION_FLASH, sound.FUSION_SSJ]
+    assert beats == sorted(beats) and beats[-1] < FINALE_SECONDS
+    buf, _ = sound._recipe("fusion", "anime")
+    assert REGISTRY["fusion"].finale == "fusion" and beats[-1] < len(buf) / sound.SR <= FINALE_SECONDS
+
+
 def test_the_motivator_ends_by_sending_you_home():
     lines = [chant(i / 100) for i in range(100)]
     assert lines[0] == "START IT." and "JUST DO IT!" in lines
@@ -400,9 +410,17 @@ def test_sprites_are_rectangular():
         assert {len(row) for row in rows} == {len(rows[0])}
     c = _Canvas()
     mario_art.hero(c, 50, 90, 2.0)
-    for mode in ("stand", "run", "spin", "tap", "point"):
-        sonic_art.sonic(c, 50, 90, 1.0, mode, 0.3, -1)
-    assert len(c.items) > 80
+    assert len(c.items) > 40
+
+
+def test_every_character_picture_a_scene_asks_for_exists():
+    poses = ["stand", "tap", "point", "head", "run0", "run1", "run2", "run3", "spin0", "spin1", "spin2"]
+    assert sprites.available(*(f"sonic_{p}" for p in poses))
+    for form in saiyans.GOKU_FORMS:
+        assert sprites.available(*(f"goku_{pose}_{form.key}" for pose in ("stance", "crouch", "back"))), form.key
+    for form in saiyans.VEGETA_FORMS:
+        assert sprites.available(f"vegeta_guard_{form.key}"), form.key
+    assert sprites.available("fusion_gotenks", "fusion_gotenks_ssj", *(f"fusion_{b}_{p}" for b in ("goten", "trunks") for p in ("stand", "ready", "swing", "sion", "ha")))
 
 
 class _Canvas:

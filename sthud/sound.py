@@ -15,7 +15,7 @@ SR = 22050
 PACKS = {"anime": "Anime", "retro": "Retro", "soft": "Soft", "scifi": "Sci-Fi"}
 
 SOUND_NAMES = ["click", "tab", "ripple", "style", "theme", "pause", "resume", "dice",
-               "hour", "notify", "warn", "win", "boot", "error", "thunder", "clash", "deathblow", "course", "zone", "doit"]
+               "hour", "notify", "warn", "win", "boot", "error", "thunder", "clash", "deathblow", "course", "zone", "doit", "fusion"]
 # seconds at which lightning strikes in the Shenron finale (the "thunder" sound follows them)
 THUNDER_STRIKES = (1.15, 1.9, 2.55, 3.05, 4.4, 5.9, 7.3, 8.1, 9.4)
 # the Saiyan Clash finale: one power-up every CLASH_STEP seconds, then the fists meet
@@ -34,8 +34,10 @@ SONIC_SIGN, SONIC_CLEAR, SONIC_GOTTA, SONIC_HOME, SONIC_ZOOM = 2.3, 4.2, 7.2, 8.
 # the Just Do It finale: four lines, then the shout
 MEME_LINES = (0.5, 2.2, 4.1, 6.0)
 MEME_BOOM = 7.4
+# the fusion finale: the dance beats, the flash that makes Gotenks, then Super Saiyan
+FUSION_READY, FUSION_FU, FUSION_SION, FUSION_HA, FUSION_FLASH, FUSION_SSJ = 1.1, 2.3, 3.5, 4.7, 5.8, 8.2
 UI_SOUNDS = {"click", "tab", "ripple"}
-PRIORITY = {"thunder": 3, "clash": 3, "deathblow": 3, "course": 3, "zone": 3, "doit": 3, "win": 3, "hour": 2, "notify": 2, "warn": 2, "boot": 1}
+PRIORITY = {"thunder": 3, "clash": 3, "deathblow": 3, "course": 3, "zone": 3, "doit": 3, "fusion": 3, "win": 3, "hour": 2, "notify": 2, "warn": 2, "boot": 1}
 
 N = {"C5": 523.25, "D5": 587.33, "E5": 659.25, "G5": 783.99, "A5": 880.0, "B5": 987.77,
      "C6": 1046.5, "D6": 1174.66, "E6": 1318.5, "G6": 1568.0, "A6": 1760.0, "C7": 2093.0,
@@ -266,6 +268,17 @@ def _recipe(name, pack):
         _add(buf, MEME_BOOM + 0.02, _rumble(2.6, 8.0, rng, 0.035, 1.7, 60.0))
         for f, v in ((130.81, 0.34), (196.0, 0.30), (261.63, 0.26), (329.63, 0.2), (392.0, 0.14)):
             _add(buf, MEME_BOOM, _voice("soft", f, 3.2, v))
+    elif name == "fusion":
+        for at, f in ((FUSION_READY, N["E5"]), (FUSION_FU, N["G5"]), (FUSION_SION, N["C6"]), (FUSION_HA, N["E6"])):
+            _add(buf, at, _sweep("anime", f * 0.5, f, 0.22, 0.6))                  # each step of the dance
+            _add(buf, at + 0.18, _voice("anime", f, 0.5, 0.9))
+        _add(buf, FUSION_HA, _sweep("scifi", 200, 1500, FUSION_FLASH - FUSION_HA, 0.8))
+        _add(buf, FUSION_FLASH, _rumble(1.8, 6.0, rng, 0.06, 2.4, 160.0))
+        for f, v in ((N["C5"], 0.7), (N["E5"], 0.6), (N["G5"], 0.6), (N["C6"], 0.5)):
+            _add(buf, FUSION_FLASH, _voice("anime", f, 1.8, v))
+        _add(buf, FUSION_SSJ - 0.5, _sweep("scifi", 90, 700, 0.5, 0.9))
+        _add(buf, FUSION_SSJ, _rumble(2.4, 7.0, rng, 0.04, 1.6, 90.0))
+        _add(buf, FUSION_SSJ + 0.8, _voice("anime", N["G5"], 0.7, 0.9)); _add(buf, FUSION_SSJ + 0.8, _voice("anime", N["C6"], 0.9, 0.9))
     peak = max((abs(v) for v in buf), default=1.0) or 1.0
     return buf, peak
 
