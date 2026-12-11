@@ -54,7 +54,7 @@ if __name__ == "__main__":
     ink.BOX = (100, 0, 432, 222)
     render("sonic.py", "sonic_head", {"POSE": "head"})
     ink.BOX = None
-    for pose, box in (("charge", (120, 30, 800, 960)), ("fire", (95, 40, 770, 1110))):   # kame.py's boxes, see power.KAME
+    for pose, box in (("charge", (120, 30, 800, 960)), ("fire", (95, 40, 770, 1110))):   # kame.py's boxes, see saiyans.KAME
         ink.BOX = box
         for form in ("ssj1", "blue"):
             render("kame.py", f"goku_kame_{pose}_{form}", dict(GOKU[form], POSE=pose))

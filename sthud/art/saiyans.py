@@ -59,6 +59,11 @@ VEGETA_FORMS = (
 
 STAGE_COUNT = len(GOKU_FORMS)
 
+# The Kamehameha pictures (goku_kame_<pose>_<form>): where his hands are, as fractions of the picture's width and
+# height.  The charge picture faces left, the fire picture right.
+KAME = {"charge": (0.2706, 0.2925), "fire": (0.767, 0.353)}
+KAME_FORMS = ("ssj1", "blue")
+
 # hair outlines in head radii, facing right; all outlines of a character have the same point count
 _GOKU_BASE = ((0.95, -0.15), (0.55, -0.45), (0.62, 0.02), (0.25, -0.42), (0.05, -0.05), (-0.12, -0.46), (-0.45, 0.36), (-0.62, -0.05),
               (-1.30, 0.78), (-1.02, 0.08), (-2.05, 0.26), (-1.28, -0.40), (-2.10, -0.82), (-1.12, -0.96), (-1.50, -1.82), (-0.52, -1.36),

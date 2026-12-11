@@ -5,13 +5,12 @@ from .registry import FinaleSpec
 from ..art import sprites
 from ..art.effects import crackles, motes
 from ..art.fighter import CHARGE, FIRE, POWER, STANCE, blend, draw_fighter
-from ..art.saiyans import GOKU_FORMS, VEGETA_FORMS, goku
+from ..art.saiyans import GOKU_FORMS, KAME, VEGETA_FORMS, goku
 from ..themes import PINKS
 from ..util import clamp, ease_out, lerp_color, petal_points, polar, star4
 
 
 KAME_FIRE = 2.4                     # seconds of charging before the beam
-KAME = {"charge": (0.2706, 0.2925), "fire": (0.767, 0.353)}   # the hands, as fractions of each picture (left-facing / right-facing)
 
 SCENES = (
     FinaleSpec('purple', 'HOLLOW PURPLE', 'target obliterated', appear=3.0),

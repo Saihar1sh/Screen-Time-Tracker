@@ -16,6 +16,7 @@ from sthud.clocks import ANIME_KEYS, CLOCK_STYLES, REGISTRY, STYLE_CATS
 from sthud.clocks.fusion import dance_step
 from sthud.clocks.meme import chant
 from sthud.clocks.saiyan import saiyan_stage
+from sthud.clocks.kamehameha import kame_chant, kame_form
 from sthud.clocks.sekiro import sekiro_phase
 from sthud.finales import FINALE_SECONDS, FINALES, finale_spec
 
@@ -411,6 +412,13 @@ def test_sprites_are_rectangular():
     c = _Canvas()
     mario_art.hero(c, 50, 90, 2.0)
     assert len(c.items) > 40
+
+
+def test_kamehameha_clock():
+    assert REGISTRY["kamehameha"].finale == "beam"
+    assert [kame_chant(p) for p in (0.0, 0.3, 0.6, 0.99)] == ["KA...", "KA-ME...", "KA-ME-HA...", "KA-ME-HA-ME..."]
+    assert kame_chant(0.2, met=True) == "HAAAA!!"
+    assert kame_form(0.5) == "ssj1" and kame_form(0.8) == "blue" and kame_form(0.1, met=True) == "blue"
 
 
 def test_every_character_picture_a_scene_asks_for_exists():
