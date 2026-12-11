@@ -15,6 +15,17 @@ TARGET = None                       # when set, save() writes only a trimmed spr
 BOX = None                          # fixed crop instead of trimming, so animation frames stay aligned
 
 
+def cjk_font(size):
+    """MS Gothic on Windows; elsewhere any installed Japanese font."""
+    for name in ("msgothic.ttc", "NotoSansCJK-Bold.ttc", "NotoSansCJK-Regular.ttc", "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+                 "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"):
+        try:
+            return ImageFont.truetype(name, size)
+        except OSError:
+            continue
+    return ImageFont.load_default(size)
+
+
 class Drawing:
     def __init__(self, width, height, out=3, ss=3):
         self.w, self.h, self.out = width, height, out
@@ -152,7 +163,7 @@ class Drawing:
         (cx, cy), size = self.at(cx, cy), size / self.zoom
         side = round(size * self.s * 1.5)
         tile = Image.new("RGBA", (side, side), (0, 0, 0, 0))
-        ImageDraw.Draw(tile).text((side / 2, side / 2), char, font=ImageFont.truetype("msgothic.ttc", round(size * self.s)),
+        ImageDraw.Draw(tile).text((side / 2, side / 2), char, font=cjk_font(round(size * self.s)),
                                   fill=colour + (255,), anchor="mm", stroke_width=round(0.25 * self.s), stroke_fill=colour + (255,))
         tile = tile.rotate(angle, resample=Image.BICUBIC)
         self.img.alpha_composite(tile, (round(cx * self.s - side / 2), round(cy * self.s - side / 2)))

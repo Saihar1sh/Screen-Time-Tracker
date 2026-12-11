@@ -421,6 +421,7 @@ def test_every_character_picture_a_scene_asks_for_exists():
     for form in saiyans.VEGETA_FORMS:
         assert sprites.available(f"vegeta_guard_{form.key}"), form.key
     assert sprites.available("fusion_gotenks", "fusion_gotenks_ssj", *(f"fusion_{b}_{p}" for b in ("goten", "trunks") for p in ("stand", "ready", "swing", "sion", "ha")))
+    assert sprites.available(*(f"goku_kame_{p}_{f}" for p in ("charge", "fire") for f in ("ssj1", "blue")))
 
 
 class _Canvas:

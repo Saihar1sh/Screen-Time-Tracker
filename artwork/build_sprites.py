@@ -54,6 +54,10 @@ if __name__ == "__main__":
     ink.BOX = (100, 0, 432, 222)
     render("sonic.py", "sonic_head", {"POSE": "head"})
     ink.BOX = None
+    for pose, box in (("charge", (120, 30, 800, 960)), ("fire", (95, 40, 770, 1110))):   # kame.py's boxes, see power.KAME
+        ink.BOX = box
+        for form in ("ssj1", "blue"):
+            render("kame.py", f"goku_kame_{pose}_{form}", dict(GOKU[form], POSE=pose))
     ink.BOX = (0, 0, 760, 710)                       # one box for every dancer: same scale, same floor
     for boy in ("goten", "trunks"):
         for pose in ("stand", "ready", "swing", "sion", "ha"):

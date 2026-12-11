@@ -3,12 +3,15 @@ import math
 
 from .registry import FinaleSpec
 from ..art import sprites
-from ..art.effects import aura, crackles, motes
+from ..art.effects import crackles, motes
 from ..art.fighter import CHARGE, FIRE, POWER, STANCE, blend, draw_fighter
-from ..art.saiyans import GOKU_FORMS, VEGETA_FORMS, goku, vegeta
+from ..art.saiyans import GOKU_FORMS, VEGETA_FORMS, goku
 from ..themes import PINKS
 from ..util import clamp, ease_out, lerp_color, petal_points, polar, star4
 
+
+KAME_FIRE = 2.4                     # seconds of charging before the beam
+KAME = {"charge": (0.2706, 0.2925), "fire": (0.767, 0.353)}   # the hands, as fractions of each picture (left-facing / right-facing)
 
 SCENES = (
     FinaleSpec('purple', 'HOLLOW PURPLE', 'target obliterated', appear=3.0),
@@ -95,16 +98,26 @@ class PowerScenes:
     def _fin_beam(self, c, W, H, u, t, P, info):
         self._fin_sky(c, W, H, "#030a1c", "#0c3050")
         self._fin_stars(c, W, H, t)
-        fx_, gy, uf = W * 0.19, H * 0.91, 1.95 * u
-        thrust = ease_out(clamp((t - 2.4) / 0.2))
-        pose = blend(STANCE, CHARGE, ease_out(clamp(t / 0.5))) if t < 2.4 else blend(CHARGE, FIRE, thrust)
-        kick = (1 - thrust) if t >= 2.4 else 0.0
-        sx = fx_ + (-19 + 61 * (1 - kick)) * uf if t >= 2.4 else fx_ - 19 * uf
-        sy = gy - (57 - 9 * kick if t >= 2.4 else 48) * uf
-        aura(c, fx_, gy, uf * (0.72 + 0.2 * clamp(t / 2.4)), "#38b8ff", "#08213c", t, flame=t < 2.4, seed=5)
+        gy = H * 0.93
+        fire = t >= KAME_FIRE
+        pose = "fire" if fire else "charge"
+        tall = H * (0.66 if fire else 0.6)
+        fx_ = W * (0.2 if fire else 0.17)
+        if not sprites.available(f"goku_kame_{pose}_ssj1"):
+            return self._fin_beam_figure(c, W, H, u, t, P)
+        kick = 1 - ease_out(clamp((t - KAME_FIRE) / 0.2)) if fire else 0.0    # the thrust knocks him back a little
+        fx_ -= 14 * u * kick
+        flip = not fire                                              # the charge picture faces left
+        w_, h_ = sprites.size(f"goku_kame_{pose}_ssj1", tall)
+        rx, ry = KAME[pose]
+        sx = fx_ - w_ / 2 + (1 - rx if flip else rx) * w_          # where the hands are
+        sy = gy - h_ + ry * h_
+        glow = clamp(t / KAME_FIRE)
+        aura_h = H * (0.62 + 0.14 * glow) if not fire else H * 0.8
+        sprites.draw(c, f"aura_ffc414_{int(t * 10) % 3}", fx_, gy + 24 * u, aura_h)
         c.create_polygon(0, H, 0, gy - 4 * u, W * 0.32, gy, W * 0.44, gy + 14 * u, W, gy + 18 * u, W, H, fill="#0a1522", outline="#1c4a6e")
-        if t >= 2.4:
-            a = t - 2.4
+        if fire:
+            a = t - KAME_FIRE
             reach = sx + (W - sx + 60) * ease_out(clamp(a / 0.45))
             half = (52 + 7 * math.sin(t * 27)) * u * clamp(1 - (a - 6.8) / 1.5)
             for col, k in (("#0f6fb8", 1.45), ("#38c8ff", 1.0), ("#bff2ff", 0.62), ("#ffffff", 0.3)):
@@ -114,16 +127,22 @@ class PowerScenes:
                 x = sx + (i * 83 + t * 900) % max(1.0, reach - sx)
                 y = sy + ((i * 37) % 100 - 50) / 50 * half * 1.5
                 c.create_line(x, y, x + 48 * u, y, fill="#ffffff")
-        draw_fighter(c, fx_, gy, uf, pose, goku(GOKU_FORMS[0]), face=1, shout=t > 1.8)
-        if t < 2.4:                                                  # energy gathers between the palms
-            k = t / 2.4
+        sprites.draw(c, f"goku_kame_{pose}_ssj1", fx_, gy, tall, flip=flip)
+        if not fire:                                                 # energy gathers between the palms
             for i in range(30):
                 a, d = i * 12 + t * 40, (1 - (t * 1.4 + i * 0.07) % 1.0) * 130 * u + 18 * u
                 c.create_line(*polar(sx, sy, d, a), *polar(sx, sy, d + 20 * u, a), fill="#8fe8ff", width=2)
-            self._energy_orb(c, sx, sy, (6 + 24 * k) * u, "#38c8ff", t * 2, P, True)
+            self._energy_orb(c, sx, sy, (6 + 24 * glow) * u, "#38c8ff", t * 2, P, True)
         else:
-            self._energy_orb(c, sx + 12 * u, sy, 25 * u * (1 + 0.1 * math.sin(t * 23)), "#38c8ff", t * 2, P, False)
-        crackles(c, fx_, gy, uf, "#aeeaff", t, n=2 if t < 2.4 else 4, seed=9)
+            self._energy_orb(c, sx, sy, 25 * u * (1 + 0.1 * math.sin(t * 23)), "#38c8ff", t * 2, P, False)
+        crackles(c, fx_, gy, 1.95 * u, "#aeeaff", t, n=2 if not fire else 4, seed=9)
+
+    def _fin_beam_figure(self, c, W, H, u, t, P):
+        """The old code-drawn Goku, for a copy that has no pictures."""
+        fx_, gy, uf = W * 0.19, H * 0.91, 1.95 * u
+        thrust = ease_out(clamp((t - KAME_FIRE) / 0.2))
+        pose = blend(STANCE, CHARGE, ease_out(clamp(t / 0.5))) if t < KAME_FIRE else blend(CHARGE, FIRE, thrust)
+        draw_fighter(c, fx_, gy, uf, pose, goku(GOKU_FORMS[1]), face=1, shout=t > 1.8)
 
     # ═════════════════════════════════════════════════════════════════
     # SYNC - hexes lock in and the meter slams past 100%        (mecha, gears, hexshield)
