@@ -3,7 +3,7 @@
 To add one: write ``SCENES`` (FinaleSpec tuple) and a mixin with ``_fin_<key>`` methods in a module here,
 add it to PACKS below, and point a ClockSpec at it with ``finale="<key>"``.
 """
-from . import dragonball, adventure, demonslayer, sports, power, festive, sekiro, mario, sonic, meme, fusion
+from . import dragonball, adventure, demonslayer, sports, power, festive, ninja, mario, sonic, meme, fusion
 from .common import FinaleToolkit
 from .engine import FINALE_SECONDS, FinaleEngine
 from .registry import FINALES, FinaleSpec, finale_spec, register_finales
@@ -15,7 +15,7 @@ PACKS = (
     (sports, sports.SportsScenes),
     (power, power.PowerScenes),
     (festive, festive.FestiveScenes),
-    (sekiro, sekiro.SekiroScenes),
+    (ninja, ninja.NinjaScenes),
     (mario, mario.MarioScenes),
     (sonic, sonic.SonicScenes),
     (meme, meme.MemeScenes),

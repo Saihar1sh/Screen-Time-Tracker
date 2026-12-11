@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- New hand-drawn character art for Saiyan Clash, Sonic Dash and their celebrations, the power-up and the Kamehameha celebrations.
+- New clock **Fusion Dance**: Goten and Trunks close in and fuse into Gotenks at the target.
+- New clock **Kamehameha**: Goku charges all day and fires at the target.
+- **Ninja Duel** replaces Sekiro Duel: Naruto's Rasengan against Sasuke's Chidori, clashing at the target. Anyone who had Sekiro picked is moved to it.
+
 ## 0.7.4 - 2026-12-09
 
 - New clock styles in a Games category: **Sekiro Duel**, **Super Mario**, **Sonic Dash** and **Just Do It**, each with its own target celebration. Sekiro plays the lightning reversal (jump, catch it in mid-air, strike before landing, shock mark) and Shinobi Execution; Mario ends with Toad telling you the princess is already home; Sonic with Act Clear; Just Do It with "Get home. Do it!".

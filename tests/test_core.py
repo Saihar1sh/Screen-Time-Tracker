@@ -9,7 +9,7 @@ import pytest
 
 from sthud import config, settings, sound, storage, updater, version
 from sthud.app import updates
-from sthud.art import athletes, fighter, motivator, saiyans, shinobi, slayers
+from sthud.art import athletes, fighter, motivator, ninja as ninja_art, saiyans, slayers
 from sthud.art import mario as mario_art, sprites
 from sthud.app.hud import ScreenTimeHUD
 from sthud.clocks import ANIME_KEYS, CLOCK_STYLES, REGISTRY, STYLE_CATS
@@ -17,7 +17,7 @@ from sthud.clocks.fusion import dance_step
 from sthud.clocks.meme import chant
 from sthud.clocks.saiyan import saiyan_stage
 from sthud.clocks.kamehameha import kame_chant, kame_form
-from sthud.clocks.sekiro import sekiro_phase
+from sthud.clocks.ninja import duel_label
 from sthud.finales import FINALE_SECONDS, FINALES, finale_spec
 
 PORT = 18799
@@ -349,23 +349,24 @@ def test_clash_sound_peaks_when_the_fists_meet():
     assert loudness(sound.CLASH_IMPACT) > 2 * loudness(0.2)
 
 
-def test_sekiro_takes_three_deathblows_and_the_sound_follows():
-    assert sekiro_phase(0.0) == (0, 0.0)
-    assert sekiro_phase(0.5)[0] == 1 and sekiro_phase(0.5)[1] == pytest.approx(0.5)
-    assert sekiro_phase(0.9)[0] == 2 and sekiro_phase(0.3, met=True) == (3, 1.0)
-    assert REGISTRY["sekiro"].finale == "sekiro" and finale_spec("sekiro").sound == "deathblow"
-    assert not shinobi.genichiro(False).samurai and shinobi.wolf().prosthetic
-    beats = [*sound.SEKIRO_CLASHES, sound.SEKIRO_UNARMOUR, sound.SEKIRO_BOLT, sound.SEKIRO_HURL, sound.SEKIRO_CATCH,
-             sound.SEKIRO_REVERSAL, sound.SEKIRO_DEATHBLOW]
-    assert beats == sorted(beats) and beats[-1] < finale_spec("sekiro").appear < FINALE_SECONDS
-    buf, _ = sound._recipe("deathblow", "anime")
+def test_ninja_duel_replaces_sekiro_and_the_sound_follows(monkeypatch, tmp_path):
+    assert "sekiro" not in REGISTRY and REGISTRY["duel"].finale == "duel" and finale_spec("duel").sound == "duel"
+    assert duel_label(0.2) == "RASENGAN..." and duel_label(0.7) == "CHIDORI!" and duel_label(0.1, met=True) == "RASENGAN VS CHIDORI!"
+    assert sprites.available(*ninja_art.HANDS)
+    assert sound.NINJA_LEAP < sound.NINJA_CLASH < finale_spec("duel").appear < FINALE_SECONDS
+    buf, _ = sound._recipe("duel", "anime")
     assert len(buf) / sound.SR <= FINALE_SECONDS
 
     def loudness(at):
         part = buf[int(at * sound.SR):int((at + 0.3) * sound.SR)]
         return (sum(v * v for v in part) / len(part)) ** 0.5
 
-    assert loudness(sound.SEKIRO_DEATHBLOW) > 3 * loudness(0.3)
+    assert loudness(sound.NINJA_CLASH) > 3 * loudness(0.3)
+    prefs = tmp_path / "prefs.json"                              # someone who had Sekiro picked gets the duel instead
+    prefs.write_text('{"clock_style": "sekiro", "favs": ["saiyan", "sekiro"]}', encoding="utf-8")
+    monkeypatch.setattr(storage, "PREFS_FILE", prefs)
+    loaded = storage.load_prefs()
+    assert loaded["clock_style"] == "duel" and loaded["favs"] == ["saiyan", "duel"]
 
 
 def test_hopper_button_toggles_the_game_and_the_game_stays_inside_the_app(monkeypatch):
@@ -453,10 +454,9 @@ class _Canvas:
 
 def test_every_character_can_be_drawn_in_every_pose():
     looks = [athletes.hoopster(), athletes.forward(), athletes.idol(), slayers.tanjiro(),
-             shinobi.wolf(), shinobi.genichiro(), shinobi.genichiro(False),
              motivator.motivator()]
     looks += [saiyans.goku(f) for f in saiyans.GOKU_FORMS] + [saiyans.vegeta(f) for f in saiyans.VEGETA_FORMS]
-    poses = [shinobi.KNEEL[0], shinobi.THRUST[0], fighter.STANCE, fighter.PUNCH, fighter.DASH, athletes.LEAP, athletes.KICK_THRU, slayers.SWORD_CUT[0]]
+    poses = [fighter.STANCE, fighter.PUNCH, fighter.DASH, athletes.LEAP, athletes.KICK_THRU, slayers.SWORD_CUT[0]]
     for look in looks:
         for pose in poses:
             c = _Canvas()

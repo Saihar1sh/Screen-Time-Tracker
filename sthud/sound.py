@@ -15,16 +15,13 @@ SR = 22050
 PACKS = {"anime": "Anime", "retro": "Retro", "soft": "Soft", "scifi": "Sci-Fi"}
 
 SOUND_NAMES = ["click", "tab", "ripple", "style", "theme", "pause", "resume", "dice",
-               "hour", "notify", "warn", "win", "boot", "error", "thunder", "clash", "deathblow", "course", "zone", "doit", "fusion"]
+               "hour", "notify", "warn", "win", "boot", "error", "thunder", "clash", "duel", "course", "zone", "doit", "fusion"]
 # seconds at which lightning strikes in the Shenron finale (the "thunder" sound follows them)
 THUNDER_STRIKES = (1.15, 1.9, 2.55, 3.05, 4.4, 5.9, 7.3, 8.1, 9.4)
 # the Saiyan Clash finale: one power-up every CLASH_STEP seconds, then the fists meet
 CLASH_STEP, CLASH_FORMS, CLASH_IMPACT = 0.8, 8, 7.2
-# the Sekiro finale: deflects, armour thrown off, lightning called down, hurled, caught (and held in slow
-# motion), thrown back, the deathblow
-SEKIRO_CLASHES = (1.0, 1.75, 2.35, 2.85, 3.3)
-SEKIRO_UNARMOUR, SEKIRO_BOLT, SEKIRO_HURL, SEKIRO_CATCH = 3.85, 4.45, 5.3, 5.6
-SEKIRO_REVERSAL, SEKIRO_DEATHBLOW = 6.8, 8.35
+# the Ninja Duel finale: Rasengan and Chidori charge, the two leap, the jutsu meet
+NINJA_LEAP, NINJA_CLASH = 2.6, 3.4
 # the Mario finale: grab the flag, reach its foot, Toad appears, speaks twice, "go home"
 MARIO_GRAB, MARIO_DOWN, MARIO_TOAD, MARIO_HOME = 1.8, 3.1, 4.8, 7.9
 MARIO_LINES = (5.0, 5.95)
@@ -37,7 +34,7 @@ MEME_BOOM = 7.4
 # the fusion finale: the dance beats, the flash that makes Gotenks, then Super Saiyan
 FUSION_READY, FUSION_FU, FUSION_SION, FUSION_HA, FUSION_FLASH, FUSION_SSJ = 1.1, 2.3, 3.5, 4.7, 5.8, 8.2
 UI_SOUNDS = {"click", "tab", "ripple"}
-PRIORITY = {"thunder": 3, "clash": 3, "deathblow": 3, "course": 3, "zone": 3, "doit": 3, "fusion": 3, "win": 3, "hour": 2, "notify": 2, "warn": 2, "boot": 1}
+PRIORITY = {"thunder": 3, "clash": 3, "duel": 3, "course": 3, "zone": 3, "doit": 3, "fusion": 3, "win": 3, "hour": 2, "notify": 2, "warn": 2, "boot": 1}
 
 N = {"C5": 523.25, "D5": 587.33, "E5": 659.25, "G5": 783.99, "A5": 880.0, "B5": 987.77,
      "C6": 1046.5, "D6": 1174.66, "E6": 1318.5, "G6": 1568.0, "A6": 1760.0, "C7": 2093.0,
@@ -200,28 +197,17 @@ def _recipe(name, pack):
         _add(buf, CLASH_IMPACT, _voice("soft", 49.0, 2.2, 1.2))
         for f, v in ((130.81, 0.32), (196.0, 0.28), (261.63, 0.24), (329.63, 0.18), (523.25, 0.12)):
             _add(buf, CLASH_IMPACT + 0.3, _voice("soft", f, 3.0, v))
-    elif name == "deathblow":
-        _add(buf, 0, _noise(4.6, 0.16, rng, 0.01, 0.05))                          # wind in the grass
-        for i, at in enumerate(SEKIRO_CLASHES):                                   # steel on steel
-            _add(buf, at, _rumble(0.09, 2.2, rng, 0.8, 40.0, 900.0))
-            _add(buf, at, _voice("anime", 1320 + 70 * i, 0.45, 0.8))
-            _add(buf, at, _voice("anime", 1975 + 55 * i, 0.28, 0.45))
-        _add(buf, SEKIRO_UNARMOUR, _rumble(0.5, 2.6, rng, 0.12, 7.0, 150.0))
-        _add(buf, SEKIRO_HURL - 0.25, _sweep("anime", 180, 700, 0.25, 0.5))       # the leap
-        held = SEKIRO_REVERSAL - SEKIRO_CATCH
-        _add(buf, SEKIRO_CATCH, _noise(held, 0.9, rng, 0.9, 0.6))                  # caught, crackling
-        _add(buf, SEKIRO_CATCH, _sweep("anime", 130, 55, held, 0.55))             # time slows
-        for at, big in ((SEKIRO_BOLT, 0.8), (SEKIRO_HURL, 0.6), (SEKIRO_REVERSAL, 1.0)):   # called, hurled, thrown back
-            _add(buf, at, _rumble(0.22, 2.4 * big, rng, 0.62, 18.0, 900.0))
-            _add(buf, at + 0.03, _rumble(0.9, 4.5 * big, rng, 0.06, 3.5, 80.0))
-        _add(buf, SEKIRO_DEATHBLOW - 0.45, _noise(0.5, 1.0, rng, 0.05, 0.8))       # the rush
-        _add(buf, SEKIRO_DEATHBLOW, _voice("anime", 2093.0, 0.7, 0.9))
-        _add(buf, SEKIRO_DEATHBLOW, _rumble(0.3, 3.4, rng, 0.6, 14.0, 900.0))
-        _add(buf, SEKIRO_DEATHBLOW + 0.02, _rumble(2.6, 8.0, rng, 0.028, 1.7, 60.0))
-        for at in (SEKIRO_DEATHBLOW + 0.55, SEKIRO_DEATHBLOW + 1.15):              # temple drum
-            _add(buf, at, _voice("soft", 62.0, 0.9, 1.3))
-        for f, v in ((110.0, 0.30), (164.81, 0.24), (220.0, 0.20), (261.63, 0.13)):
-            _add(buf, SEKIRO_DEATHBLOW + 0.55, _voice("soft", f, 2.05, v))
+    elif name == "duel":
+        _add(buf, 0, _sweep("soft", 70, 160, NINJA_LEAP, 0.5))                    # the Rasengan spinning up
+        _add(buf, 0, _noise(NINJA_CLASH, 0.18, rng, 0.02, 0.1))                   # the river below
+        for i in range(int(NINJA_LEAP / 0.09)):                                    # the Chidori: a thousand birds
+            _add(buf, 0.2 + i * 0.09, _voice("anime", rng.uniform(2600, 3400), 0.05, 0.12 + 0.2 * i / 30))
+        _add(buf, NINJA_LEAP, _noise(NINJA_CLASH - NINJA_LEAP, 1.0, rng, 0.05, 0.8))   # the leap
+        _add(buf, NINJA_CLASH, _rumble(0.3, 3.5, rng, 0.6, 14.0, 900.0))          # the jutsu meet
+        _add(buf, NINJA_CLASH + 0.02, _rumble(3.0, 8.0, rng, 0.03, 1.4, 60.0))
+        _add(buf, NINJA_CLASH, _voice("soft", 49.0, 2.4, 1.2))
+        for f, v in ((146.83, 0.3), (220.0, 0.26), (293.66, 0.2), (440.0, 0.12)):
+            _add(buf, NINJA_CLASH + 0.4, _voice("soft", f, 3.0, v))
     elif name == "course":                                # an 8-bit flag-and-fanfare of our own
         def chip(at, f, d, v=0.8):
             _add(buf, at, _voice("retro", f, d, v))

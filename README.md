@@ -20,9 +20,13 @@ Shenron ends the Dragon Ball celebration with "Go home!"; *Settings → FX & Sou
 
 Move the pointer over the HUD and a small gamepad button shows in its top-right corner (also in the tray menu). Click it to open **Window Hopper**: a little character runs across your real screen and jumps around grabbing stars, standing on the top edges of your windows and on anything drawn on screen (tabs, toolbars, lines of text). Its menu opens with it (autopilot, show platforms, screen-scan, arrow-key control, character size); click the button again, the menu's ✕ or Ctrl+Shift+Q to close it. It runs as its own process and is closed when the HUD quits. While it is open it reads the arrow keys and F5-F10 from any app (F9 turns that off, F10 autopilot). Settings are saved in `hopper_settings.json` in the data folder.
 
-## Sekiro Duel
+## Ninja Duel
 
-Wolf fights Genichiro Ashina in the silvergrass. The day is three deathblow marks: the posture bar fills through each third, and in the last one the armour comes off and the lightning starts. At the target the deathblow lands, and the celebration plays the whole duel: deflects, lightning thrown back, Shinobi Execution.
+Naruto and Sasuke face each other across the Valley of the End. Through the day the Rasengan and the Chidori grow in their hands and the two edge closer; at the target they charge and the jutsu meet in the middle. The celebration replays the charge, the leap and the clash. (Ninja Duel replaces Sekiro Duel; if Sekiro was your clock, you get this one.)
+
+## Kamehameha
+
+Goku charges a Kamehameha all day: the ball between his hands grows while he chants KA-ME-HA-ME, he goes Super Saiyan Blue for the last quarter, and at the target he fires.
 
 ## Saiyan Clash
 

@@ -32,6 +32,9 @@ def log_error(text):
 
 # ── Prefs I/O ───────────────────────────────────────────────────────────────
 
+RENAMED_STYLES = {"sekiro": "duel"}        # Sekiro Duel was replaced by Ninja Duel in 0.7.5
+
+
 def load_prefs():
     merged = dict(DEFAULT_PREFS)
     try:
@@ -39,6 +42,11 @@ def load_prefs():
             merged.update(json.loads(PREFS_FILE.read_text(encoding="utf-8")))
     except Exception:
         pass
+    for old, new in RENAMED_STYLES.items():                     # clocks that were replaced keep their spot
+        if merged.get("clock_style") == old:
+            merged["clock_style"] = new
+        if old in merged.get("favs", []):
+            merged["favs"] = [new if k == old else k for k in merged["favs"]]
     return merged
 
 def save_prefs(p):

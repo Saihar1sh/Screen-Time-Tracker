@@ -79,7 +79,8 @@ For a new sound, add its name to `SOUND_NAMES` and a branch in `_recipe` in `sou
 | `fighter.py` | `Look` (what a character wears), poses, `blend`, `draw_fighter` |
 | `saiyans.py` | Goku, Vegeta, `GOKU_FORMS` and `VEGETA_FORMS` |
 | `slayers.py` | the Demon Slayer swordsman, sword stances, the black blade |
-| `shinobi.py` | Wolf and Genichiro, sword stances, katana, gold lightning, deathblow and shock marks, silvergrass |
+| `ninja.py` | the Valley of the End, Rasengan, Chidori and their clash; where the jutsu hand is in each picture |
+| `sprites.py` | hand-drawn pictures from `artwork/` (in `art/pictures/`) put on a canvas |
 | `mario.py`, `sonic.py` | sprites and level pieces (`pixel.py` draws letter-grid sprites) |
 | `motivator.py` | the Just Do It man and his poses |
 | `athletes.py` | basketball player, footballer, idol and their moves |
