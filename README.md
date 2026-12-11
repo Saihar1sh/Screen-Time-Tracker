@@ -22,7 +22,7 @@ Move the pointer over the HUD and a small gamepad button shows in its top-right 
 
 ## Ninja Duel
 
-Naruto and Sasuke face each other across the Valley of the End. Through the day the Rasengan and the Chidori grow in their hands and the two edge closer; at the target they charge and the jutsu meet in the middle. The celebration replays the charge, the leap and the clash. (Ninja Duel replaces Sekiro Duel; if Sekiro was your clock, you get this one.)
+Naruto and Sasuke face each other across the Valley of the End, between the statues of Hashirama and Madara. Through the day the Rasengan and the Chidori grow in their hands and the two edge closer; at the target the jutsu meet in front of the waterfall. In the celebration they charge on the statues' heads, leap down and clash. (Ninja Duel replaces Sekiro Duel; if Sekiro was your clock, you get this one.)
 
 ## Kamehameha
 

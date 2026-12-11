@@ -1,7 +1,8 @@
 """Naruto and Sasuke: the Valley of the End, the Rasengan and the Chidori, shared by the Ninja Duel clock and its scene.
 
-The two pictures (naruto_rasengan, sasuke_chidori) are drawn by artwork/naruto.py and artwork/sasuke.py.  Naruto's
-picture faces left and Sasuke's right; both are mirrored on screen so they face each other.
+The two pictures (naruto_rasengan, sasuke_chidori) are drawn by artwork/naruto.py and artwork/sasuke.py: Naruto runs
+to the right with the Rasengan raised, Sasuke dives to the left with the Chidori raised, so on screen they face
+each other as drawn.  The valley has the two giant statues, Hashirama and Madara, facing across the waterfall.
 """
 import math
 import random
@@ -9,44 +10,95 @@ import random
 from ..util import lerp_color, polar
 
 # where the jutsu sits in each picture, as fractions of its width and height (before mirroring)
-HANDS = {"naruto_rasengan": (0.1305, 0.3879), "sasuke_chidori": (0.8364, 0.4309)}
+HANDS = {"naruto_rasengan": (0.7061, 0.0829), "sasuke_chidori": (0.3268, 0.0926)}
 RASENGAN, CHIDORI = "#5cc8ff", "#cfe9ff"
 
 
-def hand_at(sprites, name, x, foot, height, flip):
+def hand_at(sprites, name, x, foot, height, flip=False):
     """Screen position of the jutsu hand of a picture drawn centred on x, standing on foot."""
     w, h = sprites.size(name, height)
     rx, ry = HANDS[name]
     return x - w / 2 + (1 - rx if flip else rx) * w, foot - h + ry * h
 
 
+STONE, STONE_D, STONE_L, MOSS = "#7d8676", "#535b4e", "#a9b29e", "#5f7a46"
+
+
+def statue(c, x, base, height, face, mane, tone):
+    """One of the two giant statues: armoured, one hand raised before the chest in a seal, facing across the river.
+
+    face 1 = looking right.  mane: "straight" (Hashirama, long hair down his back) or "spiky" (Madara, a wild mane).
+    """
+    u = height / 100.0
+
+    def p(dx, dy):                                                  # statue units: x forward, y up from the base
+        return x + dx * u * face, base - dy * u
+
+    def poly(points, fill, outline=STONE_D):
+        c.create_polygon([v for q in points for v in p(*q)], fill=tone(fill), outline=tone(outline))
+
+    poly(((-14, 0), (14, 0), (13, 30), (-13, 30)), STONE_D)                                   # legs, half under water
+    poly(((-18, 26), (18, 26), (15, 48), (-15, 48)), STONE)                                   # armoured skirt
+    for k in (-9, 0, 9):
+        c.create_line(*p(k, 27), *p(k * 0.85, 47), fill=tone(STONE_D))
+    if mane == "straight":                                                                   # hair hanging down the back
+        poly(((-10, 92), (-20, 86), (-26, 50), (-12, 46), (-6, 76)), STONE_D)
+    else:
+        poly(((-8, 94), (-22, 96), (-18, 88), (-32, 84), (-24, 76), (-34, 66), (-22, 62), (-28, 48), (-12, 52), (-6, 74)), STONE_D)
+    poly(((-16, 48), (16, 48), (19, 74), (12, 82), (-12, 82), (-19, 74)), STONE)              # chest plate
+    poly(((-19, 74), (-27, 78), (-25, 86), (-12, 82)), STONE_L)                               # shoulder guards
+    poly(((19, 74), (26, 78), (24, 86), (12, 82)), STONE_L)
+    c.create_line(*p(-12, 62), *p(12, 62), fill=tone(STONE_D))
+    poly(((16, 76), (24, 66), (20, 56), (12, 58), (8, 66)), STONE)                            # the arm raised in a seal
+    poly(((8, 66), (12, 72), (10, 84), (6, 84), (4, 70)), STONE_L)                            # two fingers up
+    poly(((-7, 82), (8, 82), (10, 96), (2, 102), (-8, 100), (-10, 90)), STONE)                # head
+    if mane == "straight":
+        poly(((-10, 90), (-6, 103), (6, 104), (11, 97), (4, 99), (-4, 98)), STONE_D)
+    else:
+        poly(((-10, 90), (-12, 104), (-4, 100), (0, 108), (4, 101), (10, 104), (11, 97), (2, 98)), STONE_D)
+    c.create_line(*p(4, 93), *p(8, 93), fill=tone(STONE_D))
+    for k in range(5):                                                                       # moss in the cracks
+        mx, my = p(-14 + k * 7, 30 + (k * 13) % 40)
+        c.create_oval(mx - 2 * u, my - 1.2 * u, mx + 2 * u, my + 1.2 * u, fill=tone(MOSS), outline="")
+
+
+def statue_height(ground):
+    return ground * 0.6
+
+
+def statue_top(ground, H):
+    """Where someone standing on a statue's head has his feet."""
+    return ground + H * 0.02 - statue_height(ground) * 1.04
+
+
 def valley(c, W, H, ground, tone=None, t=0.0, dusk=0.0):
-    """Dusk sky, the two cliffs and the waterfall between them."""
+    """Dusk sky, the gorge, the waterfall, and the statues of Hashirama and Madara facing each other across it."""
     tone = tone or (lambda col: col)
-    top, bot = lerp_color("#1a1f4a", "#2a1030", dusk), lerp_color("#e88a4a", "#ff5a3a", dusk)
+    top, bot = lerp_color("#24305a", "#2a1238", dusk), lerp_color("#f0a060", "#ff6a40", dusk)
     for i in range(10):
         c.create_rectangle(0, ground * i / 10, W, ground * (i + 1) / 10 + 1, fill=tone(lerp_color(top, bot, i / 9)), outline="")
-    sun_r = H * 0.09
-    c.create_oval(W / 2 - sun_r, ground * 0.62 - sun_r, W / 2 + sun_r, ground * 0.62 + sun_r, fill=tone("#ffd28a"), outline="")
-    fall_l, fall_r = W * 0.42, W * 0.58
-    for i in range(6):                                              # the waterfall, streaming
-        x0 = fall_l + (fall_r - fall_l) * i / 6
-        c.create_rectangle(x0, ground * 0.55, x0 + (fall_r - fall_l) / 6 + 1, ground,
-                           fill=tone(lerp_color("#7fb6d8", "#d8f0ff", (i % 2) * 0.5)), outline="")
-    rng = random.Random(3)
-    for i in range(10):
-        y = ground * 0.55 + ((t * 0.9 + i / 10) % 1.0) * ground * 0.45
-        x = fall_l + rng.random() * (fall_r - fall_l)
-        c.create_line(x, y, x, y + H * 0.04, fill=tone("#ffffff"))
-    rock, edge = tone("#3a2c30"), tone("#5a4448")
-    c.create_polygon(0, H, 0, ground * 0.5, W * 0.12, ground * 0.44, W * 0.3, ground * 0.52, fall_l, ground * 0.55, fall_l, H,
-                     fill=rock, outline=edge)
-    c.create_polygon(fall_r, H, fall_r, ground * 0.55, W * 0.7, ground * 0.5, W * 0.88, ground * 0.43, W, ground * 0.49, W, H,
-                     fill=rock, outline=edge)
+    c.create_polygon(0, ground, 0, ground * 0.30, W * 0.18, ground * 0.22, W * 0.36, ground * 0.30, W * 0.42, ground * 0.18,
+                     W * 0.58, ground * 0.18, W * 0.64, ground * 0.30, W * 0.82, ground * 0.22, W, ground * 0.32, W, ground,
+                     fill=tone("#3c4a3a"), outline="")
+    for x0, x1 in ((0.0, 0.42), (0.58, 1.0)):                                                 # moss along the cliff tops
+        c.create_line(W * x0, ground * 0.28, W * (x0 + x1) / 2, ground * 0.22, W * x1, ground * 0.2, fill=tone(MOSS), width=max(1, H * 0.012))
+    fall_l, fall_r = W * 0.43, W * 0.57
+    c.create_rectangle(fall_l, ground * 0.18, fall_r, ground, fill=tone("#a8d4ee"), outline="")
+    for i in range(7):                                              # the falling water, streaming down
+        x0 = fall_l + (fall_r - fall_l) * (i + 0.5) / 7
+        y = ground * 0.18 + ((t * 0.8 + i * 0.37) % 1.0) * ground * 0.82
+        c.create_line(x0, y, x0, y + H * 0.08, fill=tone("#ffffff"), width=max(1, W * 0.004))
+    c.create_line(fall_l, ground * 0.18, fall_l, ground, fill=tone("#6a9ab8"))
+    c.create_line(fall_r, ground * 0.18, fall_r, ground, fill=tone("#6a9ab8"))
+    tall = statue_height(ground)
+    statue(c, W * 0.25, ground + H * 0.02, tall, 1, "straight", tone)                       # Hashirama, looking right
+    statue(c, W * 0.75, ground + H * 0.02, tall, -1, "spiky", tone)                         # Madara, looking left
     c.create_rectangle(0, ground, W, H, fill=tone("#2a6a8a"), outline="")
-    for i in range(5):                                              # ripples on the river
-        y = ground + (H - ground) * (i + 0.5) / 5
-        c.create_line(W * (0.1 + 0.17 * i) % W, y, W * (0.1 + 0.17 * i) % W + W * 0.08, y, fill=tone("#8fd0f0"))
+    c.create_oval(fall_l - W * 0.04, ground - H * 0.02, fall_r + W * 0.04, ground + H * 0.04, fill=tone("#d8f0ff"), outline="")   # foam
+    for i in range(6):                                              # ripples on the river
+        y = ground + (H - ground) * (i + 0.5) / 6
+        x = (W * (0.08 + 0.16 * i) + t * W * 0.02) % W
+        c.create_line(x, y, x + W * 0.07, y, fill=tone("#8fd0f0"))
 
 
 def rasengan(c, x, y, r, t, tone=None):

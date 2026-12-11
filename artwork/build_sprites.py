@@ -58,7 +58,7 @@ if __name__ == "__main__":
         ink.BOX = box
         for form in ("ssj1", "blue"):
             render("kame.py", f"goku_kame_{pose}_{form}", dict(GOKU[form], POSE=pose))
-    for script, name, box in (("naruto.py", "naruto_rasengan", (40, 30, 745, 1025)), ("sasuke.py", "sasuke_chidori", (0, 85, 660, 1025))):
+    for script, name, box in (("naruto.py", "naruto_rasengan", (10, 125, 500, 740)), ("sasuke.py", "sasuke_chidori", (450, 60, 1010, 535))):
         ink.BOX = box                                # see art/ninja.py for where the hands are in these boxes
         render(script, name, {})
     ink.BOX = (0, 0, 760, 710)                       # one box for every dancer: same scale, same floor

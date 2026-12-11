@@ -31,7 +31,7 @@ class NinjaClocks:
         k = h / 112.0
         ground = h - 12 * k
         ninja.valley(c, w, h, ground, toned, t if run else 0.0, dusk=pct)
-        tall = h * 0.66
+        tall = h * 0.62
         fade = 0.0 if run or met else 0.55
         if not sprites.available(*(name for name, _, _ in DUELLISTS)):
             return
@@ -39,14 +39,15 @@ class NinjaClocks:
         meet = ease_out(clamp((now % 3.0) / 0.35)) if met else 0.0
         hands = []
         for name, side, jutsu in DUELLISTS:
+            reach = abs(ninja.hand_at(sprites, name, 0, 0, tall)[0])     # hand's distance from his centre
             sw, _ = sprites.size(name, tall)
-            reach = abs(ninja.hand_at(sprites, name, 0, 0, tall, flip=side < 0)[0])   # hand's distance from his centre
-            far = w / 2 + side * w * lerp(0.34, 0.27, pct)
-            near = w / 2 + side * (reach + 4 * k)
+            far = w / 2 + side * max(w * lerp(0.36, 0.28, pct), sw / 2 + reach * 0.2)
+            near = w / 2 + side * (reach + 3 * k)                        # the two hands side by side in the middle
             x = lerp(far, near, meet)
-            foot = ground + (2 * k if met else 0) - (math.sin(t * 2.2 + side) * 1.2 * k if run and not met else 0)
-            sprites.draw(c, name, x, foot, tall, flip=side < 0, fade=fade)
-            hands.append((ninja.hand_at(sprites, name, x, foot, tall, flip=side < 0), jutsu))
+            foot = ground + 3 * k - (tall * 0.12 if side > 0 else 0)     # Sasuke is in the air, diving
+            foot -= math.sin(t * 2.2 + side) * 1.2 * k if run and not met else 0
+            sprites.draw(c, name, x, foot, tall, fade=fade)
+            hands.append((ninja.hand_at(sprites, name, x, foot, tall), jutsu))
         power = 1.0 if met else pct
         if met and meet > 0.95:
             (x0, y0), _ = hands[0]

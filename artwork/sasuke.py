@@ -1,23 +1,22 @@
-"""Young Sasuke charging in with a Chidori in his right hand.
+"""Sasuke (Shippuden) diving in to the left, the Chidori raised behind his head, teeth gritted.
 
-Follows a clean anime-style drawing (883 x 1024).  He runs to the right; the scene mirrors him so he faces his
-rival.  The Chidori itself is not in the picture: the scene draws it round his hand, at CHIDORI.
+Follows a clean anime-style render (1024 x 739), by the same artist as the Naruto one.  He dives to the left, at
+his rival.  The Chidori is not in the picture: the scene draws it at his raised hand, at CHIDORI.
 """
 import ink
 from ink import LINE, WHITE, Drawing
 
-SH, SHS, SHH = (38, 54, 112), (20, 28, 66), (70, 92, 166)
-WS, WSS = (224, 226, 232), (172, 174, 186)
-BAND, BANDS = (232, 228, 216), (178, 170, 152)
-SAN, SANS = (34, 54, 116), (18, 28, 70)
-HR, HRH = (24, 26, 40), (70, 76, 110)
-SK, SKS, SKH = (250, 214, 184), (222, 166, 136), (255, 234, 214)
-MET, METS = (196, 202, 212), (132, 140, 152)
-EYE = (204, 30, 40)
+GR, GRS, GRH = (168, 166, 178), (120, 118, 134), (206, 204, 214)
+NV, NVS, NVH = (64, 62, 108), (38, 36, 70), (96, 94, 146)
+ROPE, ROPES, ROPEH = (150, 110, 180), (104, 72, 134), (190, 156, 214)
+BK, BKH = (34, 34, 44), (80, 82, 100)
+HR, HRH = (22, 34, 46), (54, 96, 110)
+SK, SKS, SKH = (250, 218, 196), (222, 168, 140), (255, 236, 222)
+EYE = (190, 24, 34)
 globals().update(ink.OVERRIDES)
 
-LW = 2.6
-CHIDORI = (552, 490)            # where his hand is, in the reference's own coordinates
+LW = 2.4
+CHIDORI = (633, 104)            # where his raised hand is, in the reference's own coordinates
 
 
 def heavier(k):
@@ -25,94 +24,75 @@ def heavier(k):
     k._line = lambda pts, width, colour, taper=False: line(pts, width * LW, colour, taper)
 
 
-def chidori():
-    k = Drawing(883, 1024)
+def dive():
+    k = Drawing(1024, 739)
     heavier(k)
-    top, low = (150, 60, 0.985), (0, 560, 0.985)                  # the two 2x views traced from
+    legs, upper = (500, 40, 1.0835), (440, 30, 1.970)             # a 2.2x view of his legs, a 4x view of his head and arms
 
-    # ── the back leg, reaching down behind him ─────────────────────────────
-    k.frame(*low)
-    k.shape("M 128 110 L 200 110 Q 196 160 176 200 L 120 196 Q 120 150 128 110 Z", SK, [(SKS, "M 170 110 L 200 110 Q 196 160 176 200 L 160 198 Z")], width=1.0)
-    k.shape("M 98 178 L 154 206 Q 130 270 110 334 L 60 318 Q 74 250 98 178 Z", BAND, [(BANDS, "M 132 196 L 154 206 Q 130 270 110 334 L 92 328 Z")], width=1.0)
-    for y in (220, 245, 270, 295):
-        k.stroke(f"M {98 - (y - 200) * 0.3} {y} L {150 - (y - 200) * 0.3} {y + 12}", 0.6, BANDS, taper=False)
-    k.shape("M 92 172 L 154 196 L 148 218 L 88 196 Z", SAN, width=0.9)
-    k.shape("M 44 296 L 110 318 Q 98 370 82 412 L 58 450 L 8 446 Q 2 420 14 400 Q 30 340 44 296 Z", SAN,
-            [(SANS, "M 80 310 L 110 318 Q 98 370 82 412 L 66 410 Q 84 360 80 310 Z")], width=1.0)
-    k.shape("M 8 420 Q 30 410 58 424 L 56 446 L 8 446 Z", SK, width=0.8)
-    for x in (16, 28, 40):
-        k.stroke(f"M {x} 426 L {x} 444", 0.5, taper=False)
+    # ── legs: the back one stretched out behind, the front knee tucked under ──
+    k.frame(*legs)
+    k.shape("M 290 300 Q 360 300 400 330 Q 440 370 460 410 L 430 430 Q 400 400 360 380 Q 320 370 290 360 Z", NV,
+            [(NVS, "M 290 340 Q 330 360 370 372 Q 410 392 430 430 L 446 420 Q 420 380 380 350 Q 330 330 290 320 Z")], width=1.0)
+    k.shape("M 420 396 Q 446 386 466 410 Q 488 440 498 462 L 476 476 Q 452 448 430 430 Z", BK, [(BKH, "M 430 400 Q 450 396 466 414 Q 450 410 436 412 Z")], width=1.0)
+    k.shape("M 476 456 Q 500 450 516 468 Q 534 492 540 522 Q 530 530 516 522 Q 496 500 478 482 Z", SK,
+            [(SKS, "M 478 482 Q 496 500 516 522 Q 530 530 540 522 Q 520 514 500 494 Z")], width=0.9)
+    k.stroke("M 486 470 L 532 518", 1.1, BK, taper=False)
+    k.shape("M 150 180 Q 220 176 262 208 Q 330 256 392 300 Q 420 332 410 410 L 330 400 Q 300 382 272 372 Q 252 420 252 462 "
+            "Q 222 484 190 472 Q 168 424 176 380 Q 160 340 150 280 Z", NV,
+            [(NVS, "M 176 380 Q 168 424 190 472 Q 222 484 252 462 Q 220 468 200 452 Q 186 420 190 380 Z"),
+             (NVS, "M 330 300 Q 400 330 410 410 L 380 406 Q 390 350 330 300 Z"), (NVH, "M 170 196 Q 220 190 256 214 Q 220 204 176 212 Z")], width=1.0)
+    for d in ("M 200 260 Q 260 300 330 330", "M 190 330 Q 230 360 270 372", "M 210 400 Q 230 430 232 460"):
+        k.stroke(d, 0.7, NVS)
+    k.shape("M 130 190 Q 200 170 270 214 Q 290 250 270 290 Q 220 320 160 300 Q 120 250 130 190 Z", ROPE,
+            [(ROPES, "M 160 300 Q 220 320 270 290 Q 280 270 282 250 Q 230 290 170 280 Z"), (ROPEH, "M 150 196 Q 200 184 250 210 Q 200 200 156 210 Z")], width=1.0)
+    for i in range(6):                                              # the twists of the rope
+        x = 150 + i * 22
+        k.stroke(f"M {x} {210 + i * 6} Q {x + 12} {230 + i * 6} {x + 4} {256 + i * 6}", 0.7, ROPES)
+    k.shape("M 160 280 Q 180 300 170 360 Q 150 380 136 360 Q 140 320 160 280 Z", ROPE, [(ROPES, "M 150 330 Q 160 360 170 360 Q 150 380 136 360 Z")], width=0.9)
 
-    # ── shorts, the front leg bent forward, its wrapped shin and sandal ─────
-    k.frame(*top)
-    k.shape("M 100 440 Q 200 452 300 455 Q 400 468 440 510 L 430 560 Q 370 576 300 556 Q 210 568 130 620 Q 80 652 40 650 "
-            "Q 24 600 40 520 Q 56 470 100 440 Z", WS,
-            [(WSS, "M 40 650 Q 80 652 130 620 Q 210 568 300 556 Q 250 552 200 556 Q 120 590 50 600 Z"),
-             (WSS, "M 300 470 Q 380 480 430 520 Q 380 500 310 496 Z")], width=1.0)
-    for d in ("M 120 500 Q 180 520 250 510", "M 80 560 Q 140 540 200 548", "M 260 470 Q 300 500 340 500"):
-        k.stroke(d, 0.7, WSS)
-    k.shape("M 360 482 Q 420 470 442 520 Q 440 572 404 586 Q 370 580 360 540 Z", SK,
-            [(SKS, "M 360 540 Q 370 580 404 586 Q 430 576 440 550 Q 410 566 380 556 Z"), (SKH, "M 380 486 Q 416 480 432 506 Q 410 494 388 498 Z")], width=1.0)
-    k.shape("M 248 542 L 352 548 Q 360 566 350 584 L 248 584 Q 238 562 248 542 Z", BAND, [(BANDS, "M 248 570 L 352 574 L 350 584 L 248 584 Z")], width=1.0)
-    for x in (270, 292, 314, 334):
-        k.stroke(f"M {x} 544 L {x - 4} 584", 0.6, BANDS, taper=False)
-    k.shape("M 236 540 L 258 542 L 260 588 L 234 586 Z", SAN, width=0.8)
-    k.shape("M 166 546 L 240 548 Q 246 600 236 640 L 222 664 L 170 664 Q 160 630 166 546 Z", SAN,
-            [(SANS, "M 210 550 L 240 548 Q 246 600 236 640 L 222 664 L 206 664 Q 220 600 210 550 Z")], width=1.0)
-    k.shape("M 172 634 Q 200 626 226 640 L 222 664 L 172 664 Z", SK, width=0.8)
-    for x in (184, 198, 212):
-        k.stroke(f"M {x} 640 L {x} 662", 0.5, taper=False)
+    # ── shirt, the arm raised behind for the Chidori, head, the arm reaching forward ──
+    k.frame(*upper)
+    k.shape("M 300 252 Q 320 192 360 172 Q 402 168 424 200 Q 404 262 382 322 L 330 332 Z", GR,
+            [(GRS, "M 382 322 Q 404 262 424 200 Q 430 220 420 260 Q 404 300 392 324 Z"), (GRH, "M 320 210 Q 350 182 390 178 Q 350 196 326 226 Z")], width=0.55)
+    k.shape("M 352 192 Q 372 152 402 140 Q 432 150 438 172 Q 420 202 400 212 Z", SK, [(SKS, "M 400 212 Q 420 202 438 172 Q 426 196 404 200 Z")], width=0.5)
+    k.shape("M 396 128 Q 420 112 444 124 Q 450 150 436 162 Q 412 166 398 150 Z", SK, [(SKH, "M 404 124 Q 420 116 436 122 Q 420 124 408 134 Z")], width=0.5)
+    k.shape("M 190 382 Q 240 300 320 262 Q 420 262 472 330 L 472 522 Q 380 522 330 512 Q 260 500 190 422 Z", GR,
+            [(GRS, "M 190 400 Q 260 480 330 500 Q 400 512 472 510 L 472 522 Q 380 522 330 512 Q 260 500 190 422 Z"),
+             (GRS, "M 420 300 Q 472 330 472 420 Q 450 360 410 320 Z"), (GRH, "M 260 310 Q 300 280 350 274 Q 300 296 270 330 Z")], width=0.55)
+    k.stroke("M 232 300 Q 340 420 462 500", 0.5, (236, 236, 240), taper=False)                 # the zip
+    for d in ("M 300 340 Q 340 380 380 420", "M 360 300 Q 400 350 430 400", "M 250 420 Q 300 460 360 480"):
+        k.stroke(d, 0.4, GRS)
+    k.shape("M 180 300 Q 240 290 292 302 L 302 420 Q 240 420 190 400 Z", GR, [(GRS, "M 190 400 Q 240 420 302 420 L 300 398 Q 240 402 194 384 Z")], width=0.55)
 
-    # ── the raised arm behind him ──────────────────────────────────────────
-    k.shape("M 226 150 Q 160 118 130 150 Q 126 180 140 190 Q 170 200 232 212 Z", SK,
-            [(SKS, "M 130 160 Q 126 180 140 190 Q 170 200 232 212 L 228 196 Q 180 190 140 170 Z")], width=1.0)
-    k.shape("M 128 162 Q 148 110 184 76 Q 210 84 216 96 Q 186 130 162 182 Z", SK, [(SKS, "M 184 76 Q 210 84 216 96 Q 186 130 162 182 L 150 176 Q 176 120 196 88 Z")], width=1.0)
-    k.shape("M 190 82 Q 188 56 214 36 Q 250 26 284 38 Q 290 54 270 62 Q 268 76 272 86 Q 246 104 210 98 Z", SK,
-            [(SKS, "M 190 82 Q 196 96 210 98 Q 246 104 272 86 Q 240 90 206 82 Z"), (SKH, "M 214 40 Q 246 32 276 40 Q 246 40 220 50 Z")], width=1.0)
-    for d in ("M 232 40 Q 236 56 228 66", "M 252 38 Q 258 54 250 66", "M 266 62 Q 254 70 244 70"):
-        k.stroke(d, 0.6)
+    # the arm reaching forward and down, fingers spread
+    k.shape("M 300 488 Q 340 480 364 500 Q 360 540 334 562 Q 306 560 296 530 Z", GR, [(GRS, "M 296 530 Q 306 560 334 562 Q 350 550 358 530 Q 330 546 300 520 Z")], width=0.5)
+    k.shape("M 300 540 Q 330 548 336 570 L 282 656 Q 262 650 252 636 Z", SK, [(SKS, "M 336 570 L 282 656 Q 274 652 268 648 L 322 556 Z")], width=0.5)
+    k.shape("M 262 576 Q 300 584 338 612 L 310 664 Q 274 652 248 630 Z", BK, [(BKH, "M 270 584 Q 300 592 330 614 Q 300 604 272 596 Z")], width=0.5)
+    k.shape("M 236 640 Q 262 630 284 652 Q 280 680 262 700 Q 236 704 222 688 Q 220 660 236 640 Z", SK,
+            [(SKS, "M 222 688 Q 236 704 262 700 Q 276 688 280 674 Q 254 690 230 676 Z")], width=0.5)
+    for spine in ([(232, 668, 5), (210, 686, 4.5), (200, 706, 4)], [(244, 680, 5), (226, 702, 4.5), (220, 720, 4)],
+                  [(258, 686, 5), (246, 708, 4.5), (244, 724, 4)], [(270, 686, 4.5), (264, 706, 4), (266, 718, 3.5)]):
+        k.finger(spine, SK, SKS, SKH, width=0.45)
 
-    # ── the shirt, then the arm thrust forward into the Chidori ────────────
-    k.shape("M 176 168 Q 240 150 300 162 Q 380 196 420 242 Q 444 330 424 420 Q 360 462 300 462 L 200 462 Q 140 456 110 442 "
-            "Q 62 420 66 400 Q 86 356 150 300 Q 160 230 176 168 Z", SH,
-            [(SHS, "M 66 400 Q 62 420 110 442 Q 140 456 200 462 L 300 462 Q 360 462 424 420 Q 430 380 432 350 Q 380 430 300 430 Q 180 430 110 410 Z"),
-             (SHS, "M 360 210 Q 420 250 432 330 Q 420 280 370 240 Z"), (SHH, "M 190 176 Q 240 162 290 170 Q 240 180 200 196 Z")], width=1.0)
-    for d in ("M 160 300 Q 220 330 300 320", "M 140 360 Q 220 380 330 370", "M 250 200 Q 270 260 260 300"):
-        k.stroke(d, 0.7, SHS)
-    # ── the head and forward arm, from a 3.2x view whose corner is (380, 90) ──
-    k.frame(380, 90, 1.576)
-    k.shape("M 30 430 Q 100 410 150 440 Q 190 500 215 572 Q 200 600 160 600 Q 120 580 90 540 Q 50 480 30 430 Z", SH,
-            [(SHS, "M 90 540 Q 120 580 160 600 Q 200 600 215 572 Q 170 580 130 550 Q 90 500 60 470 Z")], width=0.65)
-    k.shape("M 120 556 Q 164 544 214 578 L 232 642 Q 182 644 134 612 Z", SK, [(SKS, "M 134 612 Q 182 644 232 642 L 226 620 Q 180 624 140 596 Z")], width=0.65)
-    k.shape("M 200 592 Q 250 570 300 580 Q 332 610 322 652 Q 292 692 240 682 Q 200 662 200 622 Z", SK,
-            [(SKS, "M 200 640 Q 220 676 240 682 Q 292 692 322 652 Q 280 670 240 660 Z")], width=0.65)
-    for d in ("M 250 590 Q 280 600 300 616", "M 246 612 Q 276 622 296 640", "M 240 632 Q 266 644 286 660"):
-        k.stroke(d, 0.4)
-    k.shape("M 100 242 Q 160 210 202 252 Q 232 340 300 362 L 302 432 Q 200 444 130 402 Q 96 320 100 242 Z", SH,
-            [(SHS, "M 130 402 Q 200 444 302 432 L 302 416 Q 210 420 150 380 Z"), (SHH, "M 110 250 Q 150 226 190 250 Q 150 246 118 270 Z")], width=0.65)
-    k.shape("M 240 356 Q 280 362 302 360 L 302 432 Q 276 426 250 410 Z", (180, 182, 194), width=0.5)
-    k.shape("M 150 200 L 134 120 L 166 136 L 180 40 L 210 96 L 240 62 L 262 108 L 300 100 L 330 140 L 380 160 L 410 230 L 420 304 "
-            "L 398 280 L 380 322 L 362 300 L 350 392 L 334 340 L 320 300 L 200 290 L 170 262 Z", HR,
-            [(HRH, "M 180 40 L 210 96 L 196 104 Z"), (HRH, "M 240 62 L 262 108 L 248 112 Z"), (HRH, "M 300 100 L 330 140 L 312 140 Z")], width=0.65)
-    k.shape("M 166 250 Q 186 238 196 262 Q 198 290 186 302 Q 170 302 166 286 Z", SK, [(SKS, "M 168 266 Q 180 270 186 300 Q 172 300 168 286 Z")], width=0.55)
-    k.shape("M 196 250 Q 230 238 270 244 L 342 270 Q 352 300 336 332 Q 300 372 260 384 Q 230 382 206 352 Q 190 320 182 282 Z", SK,
-            [(SKS, "M 196 250 Q 186 290 206 352 Q 220 370 236 378 Q 206 320 210 260 Z"), (SKH, "M 290 290 Q 320 296 334 300 Q 316 312 296 306 Z")], width=0.65)
-    for x, y, w in ((224, 254, 42), (294, 278, 42)):
-        k.shape(f"M {x} {y} Q {x + w / 2} {y - 6} {x + w} {y + 6} Q {x + w * 0.7} {y + 18} {x + 6} {y + 12} Z", WHITE, width=0.45)
-        k.oval(x + w * 0.5, y + 7, w * 0.2, w * 0.24, EYE)
-        k.oval(x + w * 0.5, y + 7, w * 0.07, w * 0.09, LINE)
-        k.shape(f"M {x - 4} {y - 8} L {x + w + 6} {y} L {x + w + 4} {y + 6} L {x - 2} {y - 2} Z", LINE, width=0.15)
-    k.stroke("M 270 296 L 264 322 L 276 324", 0.4)
-    k.stroke("M 236 344 Q 252 340 268 338", 0.45)
-    k.shape("M 150 164 Q 260 190 364 230 L 356 282 Q 260 242 164 216 Z", SAN, [(SANS, "M 164 204 Q 260 230 358 268 L 356 282 Q 260 242 164 216 Z")], width=0.65)
-    k.shape("M 248 192 L 362 230 Q 366 256 354 282 L 250 252 Q 242 222 248 192 Z", MET,
-            [(METS, "M 250 236 L 360 266 L 354 282 L 250 252 Z"), (WHITE, "M 254 198 L 354 232 L 354 240 L 254 206 Z")], width=0.65)
-    k.stroke("M 300 214 Q 318 218 314 236 Q 296 244 290 228 Q 294 218 304 224 Q 330 236 344 230", 0.5)
-    for x, y in ((258, 204), (352, 236), (258, 240), (348, 270)):
-        k.oval(x, y, 3.5, 3.5, METS, LINE, 0.25)
-    for d in ("M 200 290 L 230 250 L 226 300 Z", "M 236 254 L 270 248 L 254 290 Z", "M 330 280 L 350 390 L 360 310 Z", "M 380 300 L 420 304 L 400 260 Z"):
-        k.shape(d, HR, width=0.5)
+    # head: face turned down to the left, hair swept back
+    k.shape("M 186 256 Q 206 246 216 268 Q 218 292 204 300 Q 188 300 184 284 Z", SK, [(SKS, "M 190 266 Q 206 270 206 296 Q 192 298 188 284 Z")], width=0.5)
+    k.shape("M 100 300 Q 122 268 180 270 Q 212 282 222 322 Q 224 360 202 380 Q 172 392 142 372 Q 110 352 100 320 Z", SK,
+            [(SKS, "M 180 276 Q 214 290 220 330 Q 220 362 202 380 Q 210 330 180 276 Z"), (SKH, "M 110 300 Q 124 284 150 282 Q 128 294 118 312 Z")], width=0.55)
+    k.shape("M 116 302 Q 132 296 150 306 Q 144 322 126 322 Z", WHITE, width=0.4)
+    k.oval(136, 312, 6, 7, EYE)
+    k.oval(136, 312, 2.4, 2.8, LINE)
+    k.shape("M 112 290 L 156 298 L 154 306 L 114 298 Z", LINE, width=0.15)
+    k.shape("M 138 350 Q 160 342 182 350 L 180 366 Q 160 370 140 364 Z", WHITE, width=0.45)
+    for x in (148, 158, 168):
+        k.stroke(f"M {x} 348 L {x} 368", 0.3, taper=False)
+    k.stroke("M 138 358 Q 160 360 182 358", 0.3, taper=False)
+    k.stroke("M 116 326 L 108 342 L 118 344", 0.4)
+    k.shape("M 60 262 L 44 262 L 80 240 L 66 204 L 110 222 L 116 186 L 150 206 L 176 170 L 200 192 L 244 196 L 236 230 L 262 252 "
+            "L 222 256 L 200 262 L 186 256 Q 150 260 120 280 L 100 300 L 90 286 Z", HR,
+            [(HRH, "M 116 186 L 150 206 L 134 214 Z"), (HRH, "M 176 170 L 200 192 L 184 198 Z"), (HRH, "M 66 204 L 110 222 L 90 230 Z")], width=0.55)
+    for d in ("M 100 300 L 108 270 L 122 292 Z", "M 140 282 L 150 262 L 160 286 Z"):
+        k.shape(d, HR, width=0.4)
     k.save("sasuke_chidori")
 
 
-chidori()
+dive()
