@@ -125,6 +125,12 @@ def write_json_atomic(path, obj):
     tmp.write_text(json.dumps(obj, indent=2), encoding="utf-8")
     tmp.replace(path)
 
+def _set_aside(path):
+    """Keep an unreadable file as <name>.corrupt-<time>.bak (call from an except block)."""
+    bad = path.with_name(f"{path.stem}.corrupt-{datetime.now():%Y%m%d-%H%M%S}.bak")
+    path.replace(bad)
+    log_error(f"{path.name} was unreadable - kept as {bad.name}\n" + traceback.format_exc())
+
 def load_data():
     """Load the live data file.  A corrupt file is moved aside (never silently reset)."""
     try:
@@ -132,9 +138,7 @@ def load_data():
             return json.loads(DATA_FILE.read_text(encoding="utf-8"))
     except Exception:
         try:
-            bad = DATA_FILE.with_name(f"session_data.corrupt-{datetime.now():%Y%m%d-%H%M%S}.bak")
-            DATA_FILE.replace(bad)
-            log_error(f"session_data.json was unreadable - kept as {bad.name}\n" + traceback.format_exc())
+            _set_aside(DATA_FILE)
         except Exception:
             log_error("load_data (starting empty!):\n" + traceback.format_exc())
     return {}
@@ -187,14 +191,26 @@ def archive_old_months(data: dict) -> dict:
 
     for (yr, mo) in past_months:
         keys = [k for k in data if k.startswith(f"{yr}-{mo:02d}-")]
-        archive_path = LOG_DIR / f"{month_name(yr, mo)}.json"
+        name = month_name(yr, mo)
+        archive_path = LOG_DIR / f"{name}.json"
 
         existing = {}
         if archive_path.exists():
             try:
                 existing = json.loads(archive_path.read_text(encoding="utf-8"))
-            except Exception:
-                pass
+            except ValueError:                       # damaged: keep it, carry on from the month folder's copy
+                try:
+                    _set_aside(archive_path)
+                except OSError:
+                    log_error("archive_old_months:\n" + traceback.format_exc())
+                    continue
+                try:
+                    existing = json.loads((LOG_DIR / name / f"{name}.json").read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    log_error("archive_old_months (no usable copy):\n" + traceback.format_exc())
+            except OSError:                          # in use: the days stay in session_data.json until next time
+                log_error("archive_old_months:\n" + traceback.format_exc())
+                continue
 
         for k in keys:
             if k in existing:
