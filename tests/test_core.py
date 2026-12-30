@@ -510,3 +510,53 @@ def test_a_second_copy_never_takes_over_the_startup_entry(monkeypatch, tmp_path)
         monkeypatch.setattr(updates, "set_autostart", calls.append)
         Copy()._first_run_tasks()
         assert calls == expected, (frozen, value)
+
+
+def test_month_folder_is_refreshed_with_the_daily_log(monkeypatch):
+    class Hud:
+        _running, _last_ckpt, prefs = True, float("inf"), {}
+        root = type("Root", (), {"after": lambda *a: None})()
+        _roll_day_if_needed = _check_target = lambda self: None
+        _tick = ScreenTimeHUD._tick
+
+        def __init__(self, last_export):
+            self._last_export_t, self.calls = last_export, []
+
+        def _persist(self, export=True):
+            self.calls.append(("persist", export))
+
+        def _export_daily_log(self):
+            self.calls.append("daily_log")
+
+    due, recent = Hud(0), Hud(float("inf"))
+    due._tick()
+    recent._tick()
+    assert due.calls == [("persist", True), "daily_log"] and recent.calls == []
+
+
+@pytest.fixture
+def old_month(monkeypatch, tmp_path):
+    monkeypatch.setattr(storage, "LOG_DIR", tmp_path)
+    monkeypatch.setattr(storage, "ERROR_LOG", tmp_path / "error.log")
+    return tmp_path / "january-2020.json"
+
+
+@pytest.mark.parametrize("has_copy", [True, False])
+def test_damaged_archive_is_kept_and_rebuilt_from_the_month_folder(old_month, has_copy):
+    damaged = '{"2020-01-02": {"elapsed": 30000}, "2020-01-03"'
+    old_month.write_text(damaged, encoding="utf-8")
+    if has_copy:
+        copy = old_month.parent / "january-2020" / "january-2020.json"
+        copy.parent.mkdir()
+        copy.write_text('{"2020-01-02": {"elapsed": 30000}}', encoding="utf-8")
+    assert storage.archive_old_months({"2020-01-31": {"elapsed": 100}}) == {}
+    baks = list(old_month.parent.glob("january-2020.corrupt-*.bak"))
+    assert [p.read_text(encoding="utf-8") for p in baks] == [damaged]
+    days = json.loads(old_month.read_text(encoding="utf-8"))
+    assert sorted(days) == (["2020-01-02"] if has_copy else []) + ["2020-01-31"]
+
+
+def test_unreadable_archive_is_left_alone_and_the_days_stay_live(old_month):
+    old_month.mkdir()                                       # reading it raises an OSError, like a file in use
+    data = {"2020-01-31": {"elapsed": 100}}
+    assert storage.archive_old_months(dict(data)) == data and old_month.is_dir()

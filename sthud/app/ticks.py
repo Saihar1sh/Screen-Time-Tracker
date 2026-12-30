@@ -94,6 +94,7 @@ class TicksMixin:
                 self._last_ckpt = now_t
                 self._persist(export=False)           # cheap crash-safe heartbeat
             if now_t - self._last_export_t >= LOG_EXPORT_S:
+                self._persist()                       # also refreshes the month folder
                 self._export_daily_log()
             self._check_target()
             ac = int(self.prefs.get("auto_cycle_min", 0))
