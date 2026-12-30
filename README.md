@@ -8,6 +8,10 @@ A small always-on-top overlay for Windows that tracks your **work screen time** 
 
 When the daily target is reached, a large scene matching your clock plays for about 11 seconds (click to close): Dragon Balls summons Shenron with thunder and lightning, Saiyan Clash runs through every form before the fists meet, Breathing Blade dances the Sun Breathing, the One Piece clocks make landfall, the Haikyuu clocks lift the trophy, Titan Wall, Hollow Purple, Ego Striker, System Quest and Rainy Bus Stop each have their own, and the classic clocks get fireworks. Preview or disable it under *Settings → FX & Sound*.
 
+## Milestone moments
+
+At 25%, 50% and 75% of the target the overlay plays a short effect with a banner to match your clock: a power-up for the Saiyan clocks, coins for Mario, petals for the cute ones. Reached while the PC is locked, it waits until you are back. Switch them off (or preview one) under *Settings → FX & Sound → Milestones*.
+
 ## Games and memes
 
 - **Super Mario:** Mario runs the level all day (a coin for every minute worked) and rides the flag down at your target. The celebration ends with Toad: the princess is already at home, so go home.
@@ -15,10 +19,6 @@ When the daily target is reached, a large scene matching your clock plays for ab
 - **Just Do It:** a motivator who yells harder as the day goes on, then tells you to get home. Do it.
 
 Shenron ends the Dragon Ball celebration with "Go home!"; *Settings → FX & Sound → Shenron swears* makes it "Go home, bitch!" (off by default).
-
-## Window Hopper
-
-Move the pointer over the HUD and a small gamepad button shows in its top-right corner (also in the tray menu). Click it to open **Window Hopper**: a little character runs across your real screen and jumps around grabbing stars, standing on the top edges of your windows and on anything drawn on screen (tabs, toolbars, lines of text). Its menu opens with it (autopilot, show platforms, screen-scan, arrow-key control, character size); click the button again, the menu's ✕ or Ctrl+Shift+Q to close it. It runs as its own process and is closed when the HUD quits. While it is open it reads the arrow keys and F5-F10 from any app (F9 turns that off, F10 autopilot). Settings are saved in `hopper_settings.json` in the data folder.
 
 ## Ninja Duel
 

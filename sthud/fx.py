@@ -4,6 +4,8 @@ import random
 import time
 import tkinter.font as tkfont
 
+from .clocks.registry import STYLE_CAT
+from .milestones import BANNERS, CATEGORY_MOMENTS, CLOCK_MOMENTS, MILESTONES
 from .themes import PINKS
 from .util import clamp, ease_in, ease_out, lerp_color, petal_points, polar, star4
 
@@ -130,6 +132,32 @@ class FxMixin:
         for d in (0.0, 0.12, 0.24):
             self.fx_ring(cx, cy, random.choice(["#ffd700", cols[0], "#ffffff"]), max(w, h) * 0.8, 0.7, 3, delay=d)
         self.fx_stars(cx, cy, 10, ["#ffd700", "#ffffff"], spread=max(w, h) * 0.4)
+
+    def _cel_coins(self, w, h, cols):
+        for i in range(18):
+            self._add_part(k="confetti", x=random.uniform(w * 0.1, w * 0.9), y=h, vx=random.uniform(-12, 12),
+                           vy=-random.uniform(1.3, 2.1) * math.sqrt(260 * h), life=1.6,
+                           col=random.choice(["#ffd700", "#fcc84c", "#fff3b0"]), size=random.uniform(2.4, 3.8),
+                           round=True, delay=i * 0.06)
+
+    def _cel_power(self, w, h, cols):
+        for i in range(48):
+            self._add_part(k="spark", x=random.uniform(0, w), y=h, vx=random.uniform(-10, 10), vy=-random.uniform(40, 120),
+                           life=random.uniform(0.5, 1.0), col=random.choice(["#ffe45c", "#ffffff", cols[0]]),
+                           size=random.uniform(1.4, 2.8), grav=-120, delay=i * 0.03)
+        for d in (0.0, 0.35, 0.7):
+            self.fx_ring(w / 2, h / 2, "#ffe45c", max(w, h) * 0.7, 0.6, 3, delay=d)
+
+    # ── milestones ──────────────────────────────────────────────────────────
+    def _play_milestone(self, stage):
+        """The moment for the stage-th milestone (1 = the first), themed to the selected clock."""
+        key = self.prefs.get("clock_style", "digital")
+        effect, lines = CLOCK_MOMENTS.get(key) or CATEGORY_MOMENTS[STYLE_CAT.get(key, "classic")]
+        P = self._palette(self._state())
+        w, h = self._cv_size()
+        getattr(self, "_cel_" + effect)(w, h, [P["fg"], P["fg2"], P["accent"], "#ffd700", "#ffffff"])
+        self._snd("hour")
+        self.toast(f"{int(MILESTONES[stage - 1] * 100)}%  {lines[stage - 1]}", BANNERS[effect], 2.8, sfx=None)
 
     def _mini_burst(self):
         w, h = self._cv_size()

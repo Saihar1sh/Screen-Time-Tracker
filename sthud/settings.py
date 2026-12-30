@@ -58,6 +58,7 @@ DEFAULT_PREFS = {
     # v5: automation
     "hour_chime":     True,
     "almost_alert":   True,
+    "milestones":     True,          # a themed moment on the clock at 25, 50 and 75% of the target
     "break_minutes":  0,             # eye-rest reminder every N tracked minutes (0 = off)
     "auto_cycle_min": 0,             # auto-rotate clock style every N minutes (0 = off)
     # v5.2: days off & lock screen

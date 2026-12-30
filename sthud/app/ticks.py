@@ -8,7 +8,7 @@ import traceback
 
 from .. import config
 from ..config import HEARTBEAT_S, LOG_EXPORT_S
-from ..hopper import launcher
+from ..milestones import milestone_stage
 from ..storage import DAY_TYPES, log_error
 from ..system import RESTART_SIGNAL
 from ..themes import PAUSED_FG
@@ -53,10 +53,18 @@ class TicksMixin:
         if S["waiting"] or not S["active"]:
             return
         el, p = S["el"], self.prefs
+        stage, played = milestone_stage(el / config.TARGET_SECONDS), False
+        if stage < self._milestone:
+            self._milestone = stage
+        elif stage > self._milestone and not self._locked:      # locked but counting: wait until someone is back
+            self._milestone = stage
+            if p.get("milestones", True) and not S["off"] and not S["met"] and not self._overlay_hidden:
+                self._play_milestone(stage)
+                played = True
         hr = int(el // 3600)
         if hr > self._last_hour:
             self._last_hour = hr
-            if p.get("hour_chime", True):
+            if p.get("hour_chime", True) and not played:        # one banner at a time
                 self._mini_burst()
                 self._snd("hour")
                 self.toast(f"{hr}h logged!  Ganbatte!", None, 1.9, sfx=None)
@@ -109,7 +117,6 @@ class TicksMixin:
         S = self._state()
         P = self._palette(S)
         bcol = self._border_color(P, S)
-        self._hopper_sync(P, S["now"])
         if self._last.get("border") != bcol:
             self.root.configure(bg=bcol)
             self._last["border"] = bcol
@@ -170,7 +177,6 @@ class TicksMixin:
         log_error("".join(traceback.format_exception(exc, val, tb)))
 
     def _quit(self, then=None):
-        launcher.close()              # the Window Hopper game, if it is open, saves and quits too
         self._shutdown("quit")        # a manual quit / restart: next launch resumes, never resets
         if then is not None:          # e.g. import data / start the new version, after the state is saved
             try:

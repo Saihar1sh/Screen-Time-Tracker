@@ -34,6 +34,11 @@ class FxTabMixin:
         self._btn(card, "🎆  Preview celebration", lambda: self._celebrate(test=True), fg="#fde047",
                   font=("Segoe UI", 7, "bold")).pack(fill="x", pady=(2, 0))
 
+        card = self._card(body, "MILESTONES  ·  25%, 50% and 75% of the target")
+        self._toggle(card, "Milestone moments that match the clock", "milestones", True).pack(fill="x")
+        self._btn(card, "✨  Preview milestone", lambda: self._play_milestone(2), fg="#fde047",
+                  font=("Segoe UI", 7, "bold")).pack(fill="x", pady=(2, 0))
+
         card = self._card(body, "SOUND FX  ·  synthesised, no files needed")
         row = tk.Frame(card, bg=UI["card"])
         row.pack(fill="x", pady=(0, 4))
