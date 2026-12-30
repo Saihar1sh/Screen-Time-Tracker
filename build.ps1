@@ -44,6 +44,7 @@ python -m PyInstaller --noconfirm --clean --onefile --noconsole `
     --distpath dist --workpath (Join-Path $work "pyi") --specpath $work `
     --hidden-import pystray._win32 `
     --hidden-import win32timezone `
+    --exclude-module numpy `
     --paths $stage `
     --add-data "$(Join-Path $stage 'sthud\art\pictures');sthud/art/pictures" `
     (Join-Path $stage "screen_time_hud.py")

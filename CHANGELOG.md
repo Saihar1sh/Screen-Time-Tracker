@@ -6,6 +6,8 @@
 - New clock **Fusion Dance**: Goten and Trunks close in and fuse into Gotenks at the target.
 - New clock **Kamehameha**: Goku charges all day and fires at the target.
 - **Ninja Duel** replaces Sekiro Duel: Naruto's Rasengan against Sasuke's Chidori, clashing at the target. Anyone who had Sekiro picked is moved to it.
+- **Milestone moments**: a short effect and a banner to match your clock at 25%, 50% and 75% of the target. Switch them off in Settings > FX & Sound.
+- **Window Hopper** is removed, and with it numpy, so the app is smaller.
 - Fix: the month folder (json, csv, detailed summary) now refreshes every 5 minutes, not only on lock, sleep or exit.
 - Fix: a damaged month archive is kept as a `.bak` and rebuilt from the month folder's copy instead of being overwritten.
 

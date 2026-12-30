@@ -32,11 +32,11 @@ from .windows import WindowsMixin
 from ..clocks import ClockSkins
 from ..config import IST, SFX_DIR, _set_target
 from ..daylog import daily_log
-from .hopper import HopperMixin
 from ..finales import FinaleMixin
 from ..fx import FxMixin
 from ..optional import HAS_TRAY
 from ..sound import Sfx
+from ..milestones import milestone_stage
 from ..storage import (
     archive_old_months, ist_now, load_data, load_days_off, load_prefs, save_prefs, set_auto_weekend, today_key,
 )
@@ -45,7 +45,7 @@ from ..watcher import SessionWatcher
 
 
 class ScreenTimeHUD(
-        ClockSkins, FxMixin, FinaleMixin, HopperMixin,
+        ClockSkins, FxMixin, FinaleMixin,
         StateMixin,
         LayoutMixin,
         PrefsMixin,
@@ -148,6 +148,7 @@ class ScreenTimeHUD(
         _bm               = int(self.prefs.get("break_minutes", 0)) * 60
         self._last_break  = int(_el0 // _bm) if _bm else 0
         self._warned      = _el0 >= 0.9 * config.TARGET_SECONDS
+        self._milestone   = milestone_stage(_el0 / config.TARGET_SECONDS)     # a restart never replays one
 
         # ── Build HUD UI ────────────────────────────────────────────────────
         self.root = tk.Tk()
@@ -199,7 +200,6 @@ class ScreenTimeHUD(
             w.bind("<ButtonPress-2>",   self._on_middle_click)
             w.bind("<Double-Button-1>", self._on_double)
 
-        self._hopper_init()
         self._layout_widgets()
         self.apply_theme()
         self.apply_geometry()

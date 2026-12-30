@@ -18,6 +18,7 @@ from sthud.clocks.meme import chant
 from sthud.clocks.saiyan import saiyan_stage
 from sthud.clocks.kamehameha import kame_chant, kame_form
 from sthud.clocks.ninja import duel_label
+from sthud.milestones import BANNERS, CATEGORY_MOMENTS, CLOCK_MOMENTS, MILESTONES
 from sthud.finales import FINALE_SECONDS, FINALES, finale_spec
 
 PORT = 18799
@@ -109,6 +110,7 @@ def test_url_allow_list(monkeypatch):
 
 def test_default_prefs_have_update_settings():
     assert settings.DEFAULT_PREFS["auto_update"] is True
+    assert settings.DEFAULT_PREFS["shenron_rude"] is False          # the clean line unless someone switches it on
 
 
 def test_download_verify_and_apply(frozen_app):
@@ -369,20 +371,6 @@ def test_ninja_duel_replaces_sekiro_and_the_sound_follows(monkeypatch, tmp_path)
     assert loaded["clock_style"] == "duel" and loaded["favs"] == ["saiyan", "duel"]
 
 
-def test_hopper_button_toggles_the_game_and_the_game_stays_inside_the_app(monkeypatch):
-    from sthud.hopper import game, launcher
-    started = []
-    monkeypatch.setattr(launcher, "close", lambda: False)
-    assert launcher.toggle(started.append) and started == [("--hopper",)]
-    monkeypatch.setattr(launcher, "close", lambda: True)
-    assert not launcher.toggle(started.append) and len(started) == 1
-    assert Path(game.SETTINGS_FILE).parent == Path(config.SCRIPT_DIR)      # its settings live in the HUD's data folder
-    assert not hasattr(game, "run_hotkey_listener")                         # no background hotkey process
-    assert game.subtract([(0, 100)], 40, 60) == [(0, 40), (60, 100)]
-    assert callable(ScreenTimeHUD.toggle_hopper) and callable(ScreenTimeHUD._hopper_sync)
-    assert settings.DEFAULT_PREFS["shenron_rude"] is False          # the clean line unless someone switches it on
-
-
 @pytest.mark.parametrize("key,sound_name,climax", [
     ("mario", "course", sound.MARIO_HOME), ("sonic", "zone", sound.SONIC_ZOOM), ("justdoit", "doit", sound.MEME_BOOM)])
 def test_game_and_meme_clocks_have_their_own_celebration(key, sound_name, climax):
@@ -560,3 +548,70 @@ def test_unreadable_archive_is_left_alone_and_the_days_stay_live(old_month):
     old_month.mkdir()                                       # reading it raises an OSError, like a file in use
     data = {"2020-01-31": {"elapsed": 100}}
     assert storage.archive_old_months(dict(data)) == data and old_month.is_dir()
+
+
+def test_every_clock_has_a_milestone_moment():
+    for spec in REGISTRY.values():
+        effect, lines = CLOCK_MOMENTS.get(spec.key) or CATEGORY_MOMENTS[spec.category]
+        assert callable(getattr(ScreenTimeHUD, "_cel_" + effect)) and effect in BANNERS and len(lines) == len(MILESTONES), spec.key
+        assert all(0 < len(line) <= 22 for line in lines), spec.key       # it has to fit a small clock
+    assert set(CLOCK_MOMENTS) <= set(REGISTRY)
+
+
+class _MilestoneHud:
+    _check_target = ScreenTimeHUD._check_target
+    _locked = _overlay_hidden = _celebrated = _finale_pending = _warned = False
+    _milestone = _last_hour = _last_break = 0
+    _mini_burst = _play_pending_finale = apply_theme = _celebrate = lambda self: None
+    _snd = lambda self, name: None
+
+    def __init__(self, **prefs):
+        self.prefs, self.off, self.played, self.toasts = prefs, None, [], []
+
+    def _state(self):
+        return {"el": self.el, "met": self.el >= config.TARGET_SECONDS, "waiting": False, "active": True, "off": self.off}
+
+    def _play_milestone(self, stage):
+        self.played.append(stage)
+
+    def toast(self, text, *a, **k):
+        self.toasts.append(text)
+
+    def at(self, progress):
+        self.el = progress * config.TARGET_SECONDS
+        self._check_target()
+        return self.played
+
+
+def test_milestones_play_once_each_and_stop_at_the_target():
+    h = _MilestoneHud()
+    assert h.at(0.24) == [] and h.at(0.25) == [1] and h.at(0.30) == [1]
+    assert h.at(0.80) == [1, 3]                                 # a jump plays only the newest
+    assert h.at(1.0) == [1, 3]
+    late = _MilestoneHud()
+    assert late.at(1.0) == []                                   # the target has its own celebration
+
+
+def test_milestones_can_be_switched_off_and_skip_days_off_and_a_hidden_hud():
+    off, day_off, hidden = _MilestoneHud(milestones=False), _MilestoneHud(), _MilestoneHud()
+    day_off.off, hidden._overlay_hidden = "leave", True
+    for h in (off, day_off, hidden):
+        assert h.at(0.5) == [] and h._milestone == 2            # passed quietly, never played late
+    off.prefs["milestones"] = True
+    assert off.at(0.6) == [] and off.at(0.75) == [3]
+
+
+def test_a_milestone_reached_while_locked_waits_for_the_unlock():
+    h = _MilestoneHud()
+    h._locked = True
+    assert h.at(0.5) == []
+    h._locked = False
+    assert h.at(0.51) == [2]
+
+
+def test_a_milestone_replaces_the_hour_banner(monkeypatch):
+    monkeypatch.setattr(config, "TARGET_SECONDS", 8 * 3600)
+    h = _MilestoneHud()
+    assert h.at(0.25) == [1] and h.toasts == [] and h._last_hour == 2
+    h.at(0.375)
+    assert len(h.toasts) == 1                                   # 3 h is no milestone

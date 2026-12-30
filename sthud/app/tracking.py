@@ -388,7 +388,7 @@ class TrackingMixin:
             self._log_event("new_day", when=midnight)
             self._arch_cache.clear()
             self._celebrated = False
-            self._last_hour, self._last_break, self._warned = 0, 0, False
+            self._last_hour, self._last_break, self._warned, self._milestone = 0, 0, False, 0
             self._persist()
         self._resume_if_allowed()
         self._export_daily_log()
